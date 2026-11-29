@@ -1,0 +1,298 @@
+# GUI sprites and nine-slice (from assets-and-fonts §1, design-language §3/§6).
+# Source: javap over the official client jars + .mcmeta diff (2026-11-11 refresh), Mojang patch notes.
+
+[[row]]
+id = "sprite.atlas.none"
+subsystem = "sprite"
+member = "GUI sprite atlas"
+since = "1.20.1"
+until = "1.20.2"
+value = "none: widgets and HUD icons draw from sheet textures (`textures/gui/widgets.png`, `icons.png`, `bars.png`…) with hand-written u/v math; resource packs must replace the whole sheet, there is no per-sprite override"
+conf = "★★★"
+symbols = ["WIDGETS_LOCATION"]
+
+[[row]]
+id = "sprite.atlas.present"
+subsystem = "sprite"
+member = "GUI sprite atlas"
+since = "1.20.2"
+value = "`assets/<ns>/textures/gui/sprites/**` is stitched into the gui atlas automatically (vanilla `atlases/gui.json`, empty prefix); a sprite id is its path under `sprites/` minus `.png`; per-sprite `.mcmeta` `gui.scaling`"
+conf = "★★★"
+note = "landed 23w31a (pack_format 16); first release 1.20.2"
+symbols = ["WidgetSprites"]
+
+[[row]]
+id = "sprite.moved.1202"
+subsystem = "sprite"
+kind = "change"
+member = "sheets split into sprites"
+since = "1.20.2"
+value = "moved into sprites: `widgets.png`, `icons.png` (hearts/armor/food/xp/crosshair), `bars.png`, `spectator_widgets.png`, `recipe_book.png`, `toasts.png`, `stats_icons.png`, `advancements/widgets.png`, `world_selection.png`, `server_selection.png`, `resource_packs.png`, `social_interactions.png`, creative tabs, beacon buttons, the whole former `realms` namespace. Container backgrounds (`textures/gui/container/*.png`) stay raw 256×256 blits"
+conf = "★★"
+
+[[row]]
+id = "sprite.draw.none"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "1.20.1"
+until = "1.20.2"
+value = "does not exist: raw `blit(rl, x, y, u, v, w, h)` hard-codes a 256×256 sheet (non-256 sheets need the 9-arg `blit(rl, x, y, u, v, w, h, texW, texH)`); scalable panels via `blitNineSliced` / `blitRepeating`"
+conf = "★★★"
+symbols = ["blitNineSliced", "blitRepeating"]
+
+[[row]]
+id = "sprite.draw.nineslice-1201"
+subsystem = "sprite"
+member = "nine-sliced button from the sheet"
+since = "1.20.1"
+until = "1.20.2"
+note = "verbatim from vanilla `AbstractButton#renderWidget`"
+code = """
+guiGraphics.blitNineSliced(WIDGETS_LOCATION,       // textures/gui/widgets.png
+        getX(), getY(), getWidth(), getHeight(),
+        20,                 // sliceWidth  (left/right cap)
+        4,                  // sliceHeight (top/bottom cap)
+        200, 20,            // uWidth, vHeight: region in the sheet
+        0, getTextureY());  // uOffset, vOffset: 46 disabled / 66 idle / 86 hover+focus
+"""
+conf = "★★★"
+symbols = ["blitNineSliced", "WIDGETS_LOCATION"]
+
+[[row]]
+id = "sprite.draw.rl"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "1.20.2"
+until = "1.21.2"
+value = "`blitSprite(ResourceLocation sprite, x, y, w, h)`; raw `blit(rl, x, y, u, v, w, h)` as before"
+conf = "★★★"
+symbols = ["blitSprite"]
+
+[[row]]
+id = "sprite.draw.rl.code"
+subsystem = "sprite"
+member = "draw a nine-sliced sprite"
+since = "1.20.2"
+until = "1.21.2"
+code = """
+// PANEL = ResourceLocation for mymod:widget/panel → assets/mymod/textures/gui/sprites/widget/panel.png
+g.blitSprite(PANEL, x, y, w, h);   // honours the sprite's .mcmeta scaling
+"""
+conf = "★★★"
+symbols = ["blitSprite"]
+
+[[row]]
+id = "sprite.draw.rendertype"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "1.21.2"
+until = "1.21.6"
+value = "`blitSprite(RenderType::guiTextured, rl, x, y, w, h)`; raw `blit(RenderType::guiTextured, rl, x, y, u, v, w, h, 256, 256)` and the texture size is mandatory"
+conf = "★★★"
+symbols = ["blitSprite", "RenderType::guiTextured"]
+
+[[row]]
+id = "sprite.draw.pipeline"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "1.21.6"
+until = "26.1"
+value = "`blitSprite(RenderPipelines.GUI_TEXTURED, rl, x, y, w, h)`; raw `blit(RenderPipeline, …)`"
+conf = "★★★"
+symbols = ["blitSprite", "RenderPipelines.GUI_TEXTURED"]
+
+[[row]]
+id = "sprite.draw.extractor"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "26.1"
+until = "26.3"
+value = "`GuiGraphicsExtractor#blitSprite(RenderPipeline, Identifier, x, y, w, h)`; raw blit same shape"
+conf = "★★★"
+symbols = ["blitSprite", "RenderPipelines.GUI_TEXTURED"]
+
+[[row]]
+id = "sprite.draw.renderpearl"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "26.3"
+until = "26.4"
+value = "same shape as 26.1; `RenderPipeline` is now `com.mojang.renderpearl.api.pipeline.RenderPipeline` (package move only)"
+conf = "★★★"
+symbols = ["blitSprite", "RenderPipelines.GUI_TEXTURED"]
+
+[[row]]
+id = "sprite.draw.guipipeline"
+subsystem = "sprite"
+member = "sprite draw call"
+since = "26.4"
+value = "`blitSprite(GuiPipeline, Identifier, x, y, w, h)`, e.g. `GuiPipeline.TEXTURED` where 26.3 used `RenderPipelines.GUI_TEXTURED`; raw `blit(GuiPipeline, …)`"
+conf = "★"
+note = "26.4-snapshot-8; mapping inferred from field names"
+symbols = ["blitSprite", "GuiPipeline", "GuiPipeline.TEXTURED"]
+
+[[row]]
+id = "sprite.stretch-inner"
+subsystem = "sprite"
+member = "`stretch_inner`"
+since = "1.21.2"
+value = "`nine_slice` only, default `false`; `true` makes the edges and centre stretch instead of tile"
+conf = "★★★"
+note = "added 24w33a (pack_format 35)"
+symbols = ["stretch_inner"]
+
+[[row]]
+id = "sprite.scaling-types"
+subsystem = "sprite"
+member = "`gui.scaling.type`"
+since = "1.20.2"
+value = "`stretch` (default, also when there is no `.mcmeta`) · `tile` · `nine_slice`; `width`/`height` required for tile and nine_slice"
+conf = "★★★"
+symbols = ["nine_slice"]
+
+[[row]]
+id = "sprite.atlas.padding.none"
+subsystem = "sprite"
+member = "atlas padding"
+since = "1.20.2"
+until = "1.21.11"
+value = "none between sprites: anything that samples outside the declared rect bleeds neighbouring art"
+conf = "★★★"
+
+[[row]]
+id = "sprite.atlas.padding.1px"
+subsystem = "sprite"
+member = "atlas padding"
+since = "1.21.11"
+value = "1 px on all four sides of every sprite (25w44a, pack_format 74.0); still never sample outside the declared rect"
+conf = "★★★"
+
+[[row]]
+id = "sprite.mob-effect-icons"
+subsystem = "sprite"
+kind = "change"
+member = "mob-effect icons"
+since = "1.21.6"
+value = "folded into the gui atlas (25w19a)"
+conf = "★★★"
+
+[[row]]
+id = "sprite.manager.gsm"
+subsystem = "sprite"
+member = "sprite lookup"
+since = "1.20.2"
+until = "1.21.9"
+value = "`GuiSpriteManager` holds the gui atlas"
+conf = "★★"
+symbols = ["GuiSpriteManager"]
+
+[[row]]
+id = "sprite.manager.materialset"
+subsystem = "sprite"
+member = "sprite lookup"
+since = "1.21.9"
+value = "`GuiSpriteManager` deleted; sprites resolve through `Sheets#GUI_SHEET` + `MaterialSet`"
+conf = "★★"
+symbols = ["MaterialSet", "GUI_SHEET"]
+
+[[row]]
+id = "sprite.button-states.sheet"
+subsystem = "sprite"
+member = "button states"
+since = "1.20.1"
+until = "1.20.2"
+value = "`widgets.png` v-offset at u=0, 200×20: disabled **46**, idle **66**, hovered-or-focused **86**"
+conf = "★★★"
+
+[[row]]
+id = "sprite.button-states.sprites"
+subsystem = "sprite"
+member = "button states"
+since = "1.20.2"
+value = "`widget/button_disabled`, `widget/button`, `widget/button_highlighted` (200×20, nine-slice border 3)"
+conf = "★★★"
+
+[[row]]
+id = "sprite.slot-highlight.fill"
+subsystem = "sprite"
+member = "slot hover highlight"
+since = "1.20.1"
+until = "1.21.2"
+value = "flat fill `0x80FFFFFF` from `AbstractContainerScreen#renderSlotHighlight`"
+conf = "★★★"
+symbols = ["renderSlotHighlight"]
+
+[[row]]
+id = "sprite.slot-highlight.sprites"
+subsystem = "sprite"
+member = "slot hover highlight"
+since = "1.21.2"
+value = "sprites `container/slot_highlight_back` + `container/slot_highlight_front` (24×24, border 4) \"so that item texture has better visibility\"; the old flat fill moved to the Programmer Art pack"
+conf = "★★★"
+
+[[row]]
+id = "sprite.churn.263"
+subsystem = "sprite"
+kind = "change"
+member = "vanilla sprite additions"
+since = "26.3"
+value = "adds `widget/realms_button` (200×20, border 3; `_disabled` 1; `_highlighted` 3). Core widget sprites and nine-slice values unchanged"
+conf = "★★★"
+
+[[row]]
+id = "sprite.churn.264"
+subsystem = "sprite"
+kind = "change"
+member = "vanilla sprite churn"
+since = "26.4"
+value = "removes `friends/button*`, `friends/loading`, `friends/remove`, `pause_menu/player_reporting`, `pause_menu/social_interactions`, `toast/social_interactions`; adds `friends/tab{,_focused,_highlighted,_selected}` (200×20 nine_slice, borders 3/1/3/1), 16×16 `friends/*` icons, `pause_menu/feedback` (20×20), `pause_menu/other_players` (16×16) and `widget/loading` (5×6 animated strip, frames 5×2, frametime 6) for the new `LoadingButton`. Don't build on the Friends sprites; they are still moving. Core widget sprites unchanged"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "sprite.reload.264"
+subsystem = "sprite"
+kind = "gotcha"
+member = "F3+T sprite reload"
+since = "26.4"
+value = "GUI textures did not reload without relaunching in 26.4 snapshots up to s7 (MC-312955); fixed in 26.4-snapshot-8. On 26.3 F3+T re-stitches the gui atlas"
+conf = "★★"
+
+[[row]]
+id = "sprite.unverified.widgets-map"
+subsystem = "sprite"
+kind = "unverified"
+member = "the full `widgets.png` sub-region map"
+since = "1.20.1"
+until = "1.20.2"
+value = "button v-offsets 46/66/86 at u=0, 200×20 are source-verified; the commonly cited hotbar `(0,0,182,22)` and selection `(0,22,24,24)` rects are not"
+conf = "★"
+
+[[row]]
+id = "sprite.unverified.nineslice-overloads"
+subsystem = "sprite"
+kind = "unverified"
+member = "`blitNineSliced` overloads"
+since = "1.20.1"
+until = "1.20.2"
+value = "only the 11-arg form is verified verbatim"
+conf = "★"
+
+[[row]]
+id = "sprite.unverified.scrollbar-colors"
+subsystem = "sprite"
+kind = "unverified"
+member = "scrollbar fill colors (pre-sprite)"
+since = "1.20.1"
+until = "1.20.2"
+value = "not read from source"
+conf = "★"
+
+[[row]]
+id = "sprite.unverified.premultiplied"
+subsystem = "sprite"
+kind = "unverified"
+member = "premultiplied alpha for general GUI sprites"
+since = "1.21.6"
+value = "`GUI_TEXTURED_PREMULTIPLIED_ALPHA` is confirmed as the item-blit pipeline; whether general sprites are ever sampled through it is not"
+conf = "★"

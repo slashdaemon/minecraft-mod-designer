@@ -1,0 +1,590 @@
+# Screen lifecycle (screen-widget-api §1.1, §1.3–1.5). Source: javap over the official client jars.
+
+[[row]]
+id = "screen.ctor.mc-font"
+subsystem = "screen"
+member = "constructor (extra)"
+since = "1.21.11"
+before = "only `protected Screen(Component)`"
+value = "adds `protected Screen(Minecraft, Font, Component)`"
+conf = "★★★"
+
+[[row]]
+id = "screen.render.render"
+subsystem = "screen"
+member = "top-level render"
+since = "1.20.1"
+until = "26.1"
+value = "`render(GuiGraphics, int mouseX, int mouseY, float partialTick)`"
+conf = "★★★"
+symbols = ["GuiGraphics"]
+
+[[row]]
+id = "screen.render.extract4"
+subsystem = "screen"
+member = "top-level render"
+since = "26.1"
+until = "26.4"
+value = "`extractRenderState(GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick)`"
+conf = "★★★"
+symbols = ["GuiGraphicsExtractor", "extractRenderState"]
+
+[[row]]
+id = "screen.render.extract1"
+subsystem = "screen"
+member = "top-level render"
+since = "26.4"
+value = "`extractRenderState(GuiGraphicsExtractor)`; mouse and tick come from the extractor (`g.mouseX()`, `g.partialTicks()`)"
+silent = false
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["GuiGraphicsExtractor", "extractRenderState"]
+
+[[row]]
+id = "screen.update"
+subsystem = "screen"
+member = "per-frame logic"
+since = "26.4"
+value = "`update(DeltaTracker)` (`Updatable`), called right before extract; keep `extractRenderState` a pure getter"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["Updatable", "DeltaTracker"]
+
+[[row]]
+id = "screen.background.1arg"
+subsystem = "screen"
+member = "background"
+since = "1.20.1"
+until = "1.20.2"
+value = "`renderBackground(GuiGraphics)`"
+conf = "★★★"
+symbols = ["renderBackground"]
+
+[[row]]
+id = "screen.background.4arg"
+subsystem = "screen"
+member = "background"
+since = "1.20.2"
+until = "26.1"
+value = "`renderBackground(GuiGraphics, int, int, float)`"
+conf = "★★★"
+symbols = ["renderBackground"]
+
+[[row]]
+id = "screen.background.extract4"
+subsystem = "screen"
+member = "background"
+since = "26.1"
+until = "26.4"
+value = "`extractBackground(GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["extractBackground"]
+
+[[row]]
+id = "screen.background.extract1"
+subsystem = "screen"
+member = "background"
+since = "26.4"
+value = "`extractBackground(GuiGraphicsExtractor)`"
+conf = "★★★"
+symbols = ["extractBackground"]
+
+# ---- tooltip wrapper ----
+[[row]]
+id = "screen.tooltip-wrapper.render"
+subsystem = "screen"
+member = "tooltip wrapper"
+since = "1.20.1"
+until = "1.21.9"
+value = "`final renderWithTooltip(…)`"
+conf = "★★★"
+symbols = ["renderWithTooltip"]
+
+[[row]]
+id = "screen.tooltip-wrapper.subtitles"
+subsystem = "screen"
+member = "tooltip wrapper"
+since = "1.21.9"
+until = "26.1"
+value = "`final renderWithTooltipAndSubtitles(…)`"
+conf = "★★★"
+symbols = ["renderWithTooltipAndSubtitles"]
+
+[[row]]
+id = "screen.tooltip-wrapper.extract4"
+subsystem = "screen"
+member = "tooltip wrapper"
+since = "26.1"
+until = "26.4"
+value = "`final extractRenderStateWithTooltipAndSubtitles(GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["extractRenderStateWithTooltipAndSubtitles"]
+
+[[row]]
+id = "screen.tooltip-wrapper.extract1"
+subsystem = "screen"
+member = "tooltip wrapper"
+since = "26.4"
+value = "`final extractRenderStateWithTooltipAndSubtitles(GuiGraphicsExtractor)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractRenderStateWithTooltipAndSubtitles"]
+
+# ---- dirt / menu background ----
+[[row]]
+id = "screen.menu-bg.dirt"
+subsystem = "screen"
+member = "dirt/menu background"
+since = "1.20.1"
+until = "1.20.5"
+value = "`renderDirtBackground(GuiGraphics)`"
+conf = "★★★"
+symbols = ["renderDirtBackground"]
+
+[[row]]
+id = "screen.menu-bg.menu"
+subsystem = "screen"
+member = "dirt/menu background"
+since = "1.20.5"
+until = "26.1"
+value = "`renderMenuBackground(GuiGraphics)` (+ a 4-int overload)"
+conf = "★★★"
+symbols = ["renderMenuBackground"]
+
+[[row]]
+id = "screen.menu-bg.extract"
+subsystem = "screen"
+member = "dirt/menu background"
+since = "26.1"
+value = "`extractMenuBackground(…)`"
+conf = "★★★"
+symbols = ["extractMenuBackground"]
+
+# ---- blur ----
+[[row]]
+id = "screen.blur.float"
+subsystem = "screen"
+member = "blur"
+since = "1.20.5"
+until = "1.21.2"
+before = "none (no menu blur)"
+value = "`protected renderBlurredBackground(float)`"
+conf = "★★★"
+symbols = ["renderBlurredBackground"]
+
+[[row]]
+id = "screen.blur.noarg"
+subsystem = "screen"
+member = "blur"
+since = "1.21.2"
+until = "1.21.6"
+value = "`protected renderBlurredBackground()`"
+conf = "★★★"
+symbols = ["renderBlurredBackground"]
+
+[[row]]
+id = "screen.blur.graphics"
+subsystem = "screen"
+member = "blur"
+since = "1.21.6"
+until = "26.1"
+value = "`protected renderBlurredBackground(GuiGraphics)`; blur is re-plumbed through the render state, not removed"
+conf = "★★★"
+symbols = ["renderBlurredBackground"]
+
+[[row]]
+id = "screen.blur.extract"
+subsystem = "screen"
+member = "blur"
+since = "26.1"
+value = "`extractBlurredBackground(…)`"
+conf = "★★★"
+symbols = ["extractBlurredBackground"]
+
+# ---- panorama ----
+[[row]]
+id = "screen.panorama.field"
+subsystem = "screen"
+member = "panorama"
+since = "1.20.5"
+until = "1.21.6"
+before = "none on Screen"
+value = "`renderPanorama(GuiGraphics, float)` + `static PanoramaRenderer PANORAMA`"
+conf = "★★★"
+symbols = ["renderPanorama", "PanoramaRenderer"]
+
+[[row]]
+id = "screen.panorama.nofield"
+subsystem = "screen"
+member = "panorama"
+since = "1.21.6"
+until = "26.1"
+value = "`renderPanorama(GuiGraphics, float)`; the static `PANORAMA` field is gone"
+conf = "★★★"
+symbols = ["renderPanorama"]
+
+[[row]]
+id = "screen.panorama.extract4"
+subsystem = "screen"
+member = "panorama"
+since = "26.1"
+until = "26.4"
+value = "`extractPanorama(…)`; the renderer class is now `Panorama`"
+conf = "★★★"
+symbols = ["extractPanorama"]
+
+[[row]]
+id = "screen.panorama.extract1"
+subsystem = "screen"
+member = "panorama"
+since = "26.4"
+value = "`extractPanorama(GuiGraphicsExtractor)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractPanorama"]
+
+# ---- transparent background ----
+[[row]]
+id = "screen.transparent-bg.render"
+subsystem = "screen"
+member = "transparent background"
+since = "1.20.2"
+until = "26.1"
+before = "none"
+value = "`renderTransparentBackground(GuiGraphics)`"
+conf = "★★★"
+symbols = ["renderTransparentBackground"]
+
+[[row]]
+id = "screen.transparent-bg.extract"
+subsystem = "screen"
+member = "transparent background"
+since = "26.1"
+value = "`extractTransparentBackground(…)`"
+conf = "★★★"
+symbols = ["extractTransparentBackground"]
+
+# ---- background texture ids ----
+[[row]]
+id = "screen.bg-id.options"
+subsystem = "screen"
+member = "background texture id"
+since = "1.20.1"
+until = "1.20.5"
+value = "`BACKGROUND_LOCATION` = `textures/gui/options_background.png` (a `ResourceLocation`)"
+conf = "★★★"
+symbols = ["BACKGROUND_LOCATION", "ResourceLocation"]
+
+[[row]]
+id = "screen.bg-id.menu"
+subsystem = "screen"
+member = "background texture id"
+since = "1.20.5"
+until = "1.21.11"
+value = "`MENU_BACKGROUND` = `textures/gui/menu_background.png` (a `ResourceLocation`)"
+conf = "★★★"
+symbols = ["MENU_BACKGROUND", "ResourceLocation"]
+
+[[row]]
+id = "screen.bg-id.separators"
+subsystem = "screen"
+member = "background texture id"
+since = "1.21.11"
+until = "26.3"
+value = "`MENU_BACKGROUND` plus `HEADER_SEPARATOR`, `FOOTER_SEPARATOR`, `INWORLD_*`; all typed `Identifier`"
+conf = "★★★"
+symbols = ["MENU_BACKGROUND", "HEADER_SEPARATOR", "FOOTER_SEPARATOR", "Identifier"]
+
+[[row]]
+id = "screen.bg-id.inworld-list"
+subsystem = "screen"
+member = "background texture id"
+since = "26.3"
+until = "26.4"
+value = "as 26.2, plus `INWORLD_MENU_LIST_BACKGROUND` public on `AbstractSelectionList`"
+conf = "★★★"
+symbols = ["MENU_BACKGROUND", "INWORLD_MENU_LIST_BACKGROUND", "Identifier"]
+
+[[row]]
+id = "screen.bg-id.on-screen"
+subsystem = "screen"
+member = "background texture id"
+since = "26.4"
+value = "list background ids moved to `Screen`; in-world separators are private, drawn via `Screen.extractListSeparators(…)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["MENU_BACKGROUND", "extractListSeparators", "Identifier"]
+
+# ---- init / resize / fields ----
+[[row]]
+id = "screen.init-entry.mc"
+subsystem = "screen"
+member = "init entry"
+since = "1.20.1"
+until = "1.21.11"
+value = "`public final init(Minecraft, int, int)`; you override the no-arg `protected init()`"
+conf = "★★★"
+
+[[row]]
+id = "screen.init-entry.int"
+subsystem = "screen"
+member = "init entry"
+since = "1.21.11"
+until = "26.4"
+value = "`public final init(int, int)`; you override the no-arg `protected init()`"
+conf = "★★★"
+
+[[row]]
+id = "screen.init-entry.initialized"
+subsystem = "screen"
+member = "init entry"
+since = "26.4"
+value = "`public final init(int, int)` plus `isInitialized()`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "screen.resize.mc"
+subsystem = "screen"
+member = "resize"
+since = "1.20.1"
+until = "1.21.11"
+value = "`resize(Minecraft, int, int)`"
+conf = "★★★"
+
+[[row]]
+id = "screen.resize.int"
+subsystem = "screen"
+member = "resize"
+since = "1.21.11"
+value = "`resize(int, int)`"
+conf = "★★★"
+
+[[row]]
+id = "screen.fields.mutable"
+subsystem = "screen"
+member = "`minecraft` / `font` fields"
+since = "1.20.1"
+until = "1.21.11"
+value = "`protected`, mutable (assigned by the framework `init`)"
+conf = "★★★"
+
+[[row]]
+id = "screen.fields.final"
+subsystem = "screen"
+member = "`minecraft` / `font` fields"
+since = "1.21.11"
+value = "`protected final`"
+conf = "★★★"
+
+[[row]]
+id = "screen.initial-focus.noarg"
+subsystem = "screen"
+member = "`setInitialFocus`"
+since = "1.20.5"
+before = "only `protected setInitialFocus(GuiEventListener)`"
+value = "`protected setInitialFocus(GuiEventListener)` plus a no-arg `protected setInitialFocus()`"
+conf = "★★★"
+
+[[row]]
+id = "screen.clear-focus.private"
+subsystem = "screen"
+member = "`clearFocus`"
+since = "1.20.1"
+until = "1.21.11"
+value = "private"
+conf = "★★★"
+
+[[row]]
+id = "screen.clear-focus.public"
+subsystem = "screen"
+member = "`clearFocus`"
+since = "1.21.11"
+value = "`public clearFocus()`"
+conf = "★★★"
+
+[[row]]
+id = "screen.add-renderable-only.present"
+subsystem = "screen"
+member = "`addRenderableOnly`"
+since = "1.20.1"
+until = "26.4"
+value = "present: rendered, not interactable, **not narrated**; decorations only"
+conf = "★★★"
+symbols = ["addRenderableOnly"]
+
+[[row]]
+id = "screen.add-renderable-only.removed"
+subsystem = "screen"
+member = "`addRenderableOnly`"
+since = "26.4"
+value = "**removed**; make decorations non-interactive widgets or draw them from the screen's `extractRenderState`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "screen.fade"
+subsystem = "screen"
+member = "widget fade-in"
+since = "1.21.11"
+before = "none"
+value = "`protected fadeWidgets(float)`; `FADE_IN_TIME = 2000.0f`"
+conf = "★★★"
+symbols = ["fadeWidgets", "FADE_IN_TIME"]
+
+[[row]]
+id = "screen.misc.ingame"
+subsystem = "screen"
+member = "in-game UI queries"
+since = "1.21.11"
+before = "none"
+value = "`isInGameUi()`, `canInterruptWithAnotherScreen()`, `panoramaShouldSpin()`, `isAllowedInPortal()`"
+conf = "★★★"
+symbols = ["isInGameUi", "canInterruptWithAnotherScreen", "panoramaShouldSpin", "isAllowedInPortal"]
+
+[[row]]
+id = "screen.misc.crash-details"
+subsystem = "screen"
+member = "`fillCrashDetails(CrashReport)`"
+since = "1.21.11"
+until = "26.3"
+before = "none"
+value = "present (override to add crash-report detail)"
+conf = "★★★"
+symbols = ["fillCrashDetails"]
+
+[[row]]
+id = "screen.misc.crash-details.removed"
+subsystem = "screen"
+member = "`fillCrashDetails(CrashReport)`"
+since = "26.3"
+value = "**removed**; drop your override"
+conf = "★★★"
+
+[[row]]
+id = "screen.misc.background-screen"
+subsystem = "screen"
+member = "background screen helper"
+since = "26.4"
+before = "none"
+value = "`static extractBackgroundScreen(GuiGraphicsExtractor, Screen)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractBackgroundScreen"]
+
+# ---- opening / closing ----
+[[row]]
+id = "screen.open.setscreen"
+subsystem = "screen"
+member = "open a screen"
+since = "1.20.1"
+until = "26.1"
+value = "`Minecraft.getInstance().setScreen(screen)`; `setScreen(null)` closes; `forceSetScreen(screen)` on loading paths"
+conf = "★★★"
+symbols = ["setScreen"]
+
+[[row]]
+id = "screen.open.setscreenandshow"
+subsystem = "screen"
+member = "open a screen"
+since = "26.2"
+value = "`setScreenAndShow(Screen)` is the caller-facing entry (no public `setScreen(Screen)` in the 26.2 jar); `forceSetScreen` survives"
+conf = "★★"
+symbols = ["setScreenAndShow"]
+
+[[row]]
+id = "screen.open.26-1.unverified"
+subsystem = "screen"
+member = "open a screen"
+since = "26.1"
+until = "26.2"
+kind = "unverified"
+value = "Whether 26.1 still exposes `setScreen(Screen)` or already `setScreenAndShow(Screen)` is not pinned (the move is recorded only as 1.21.11 → 26.1/26.2)."
+conf = "★"
+
+[[row]]
+id = "screen.open.26-3.unverified"
+subsystem = "screen"
+member = "open a screen"
+since = "26.3"
+kind = "unverified"
+value = "`setScreen` vs `setScreenAndShow` was javap-checked on 26.2 only; the 26.3 and 26.4-snapshot-8 surface was not re-checked. Treat `setScreenAndShow` as the entry and confirm on your toolchain."
+conf = "★★"
+
+[[row]]
+id = "screen.open.fabric-docs"
+subsystem = "screen"
+member = "open a screen (Fabric docs)"
+loader = "fabric"
+since = "26.2"
+kind = "gotcha"
+value = "Fabric's 26.2 docs show `Minecraft.getInstance().gui.setScreen(...)`; check it against your own mappings."
+conf = "★★"
+
+[[row]]
+id = "screen.onclose.neoforge"
+subsystem = "screen"
+member = "`Screen#onClose()`"
+loader = "neoforge"
+since = "1.20.2"
+value = "NeoForge patches the default from `minecraft.setScreen(null)` to `minecraft.popGuiLayer()`, so `super.onClose()` pops a GUI *layer*"
+conf = "★★★"
+symbols = ["popGuiLayer"]
+
+# ---- unverified ----
+[[row]]
+id = "screen.unverified.26-1-2-primers"
+subsystem = "screen"
+member = "26.1/26.2 screen rows"
+since = "26.1"
+until = "26.3"
+kind = "unverified"
+value = "26.1/26.2 rows rest on primers plus local jars; anything primer-only (for example the `GuiRenderState` package move) is single-source."
+conf = "★★"
+
+[[row]]
+id = "screen.unverified.26-4-s8"
+subsystem = "screen"
+member = "26.4 rows"
+since = "26.4"
+kind = "unverified"
+value = "26.4 rows were read from 26.4-snapshot-8 only; snapshot-7 was not diffed separately, so which changes landed in s8 is not pinned, and all of them can change before release."
+conf = "★"
+
+[[row]]
+id = "screen.unverified.black-frame"
+subsystem = "screen"
+member = "custom-screen black frame"
+since = "26.3"
+kind = "unverified"
+value = "Whether the 26.2 one-black-frame-on-open defect of a minimal custom `Screen` persists on 26.3/26.4 was not re-tested."
+conf = "★"
+
+# ---- 26.3 vanilla screen ctor changes ----
+[[row]]
+id = "screen.confirm-link.26-3"
+subsystem = "screen"
+member = "`ConfirmLinkScreen` ctors"
+since = "26.3"
+before = "String-URL ctors available"
+value = "String-URL ctors gone: pass a `java.net.URI`"
+conf = "★★★"
+
+[[row]]
+id = "screen.sign-edit.26-3"
+subsystem = "screen"
+member = "`AbstractSignEditScreen` ctor"
+since = "26.3"
+value = "`AbstractSignEditScreen(SignBlockEntity, SignTextSlot, boolean)`"
+conf = "★★★"
+symbols = ["SignTextSlot"]
+
+[[row]]
+id = "screen.blur.process-effect.unverified"
+subsystem = "screen"
+member = "blur"
+since = "1.21.6"
+until = "26.1"
+kind = "unverified"
+value = "Whether `GameRenderer#processBlurEffect()` is dead code from 1.21.6: it still exists in mappings although blur re-plumbs through `blurBeforeThisStratum`. Never say \"blur was removed\" for any 1.21.x; it was re-plumbed, not deleted."
+conf = "★"

@@ -1,0 +1,280 @@
+# Assets: pack_format, pack metadata, font asset changes, localization keys
+# (from assets-and-fonts §3, §6.1, §7.2). Source: client jars' version.json, Mojang patch notes.
+
+# ---- resource-pack pack_format per release ----
+
+[[row]]
+id = "asset.pack-format.15"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.20.1"
+until = "1.20.2"
+value = "**15** (23w17a – 1.20.1)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.18"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.20.2"
+until = "1.20.3"
+value = "**18** (16 at 23w31a, the GUI sprite split)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.22"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.20.3"
+until = "1.20.5"
+value = "**22** (1.20.3 / 1.20.4)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.32"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.20.5"
+until = "1.21"
+value = "**32** (1.20.5 / 1.20.6; 26 at 24w06a added the font `filter`, 28 at 24w09a the menu background + blur)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.34"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21"
+until = "1.21.2"
+value = "**34** (1.21 / 1.21.1)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.42"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.2"
+until = "1.21.4"
+value = "**42** (1.21.2 / 1.21.3; 35 at 24w33a added `stretch_inner`)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.46"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.4"
+until = "1.21.5"
+value = "**46**"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.55"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.5"
+until = "1.21.6"
+value = "**55**"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.63"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.6"
+until = "1.21.8"
+value = "**63** (1.21.6 / 1.21.7)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.64"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.8"
+until = "1.21.9"
+value = "**64**"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.69"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.9"
+until = "1.21.11"
+value = "**69.0** (1.21.9 / 1.21.10)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.75"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "1.21.11"
+until = "26.1"
+value = "**75.0** (74.0 at 25w44a added the gui atlas padding)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.84"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "26.1"
+until = "26.2"
+value = "**84.0** (26.1 / 26.1.1 / 26.1.2)"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.88"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "26.2"
+until = "26.3"
+value = "**88.0**"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.263"
+subsystem = "asset"
+kind = "unverified"
+member = "resource `pack_format` of the 26.3 release"
+since = "26.3"
+until = "26.4"
+value = "not re-read for the 2026-11-11 refresh; 26.3 snapshots ran 89.0 – 97.x. Read `pack_version.resource` from the client jar's `version.json`"
+conf = "★"
+
+[[row]]
+id = "asset.pack-format.103"
+subsystem = "asset"
+member = "resource `pack_format`"
+since = "26.4"
+value = "**103.0** at 26.4-snapshot-8 (data pack 127.0); will keep moving before release"
+conf = "★★"
+
+[[row]]
+id = "asset.pack-format.float"
+subsystem = "asset"
+member = "`pack_format` number type"
+since = "1.21.9"
+value = "`major.minor` floats (from 65.0 at 25w31a): write them as numbers (`\"pack_format\": 88.0`); int-assuming tooling breaks"
+conf = "★★★"
+
+[[row]]
+id = "asset.pack-format.int"
+subsystem = "asset"
+member = "`pack_format` number type"
+since = "1.20.1"
+until = "1.21.9"
+value = "plain integer"
+conf = "★★★"
+
+[[row]]
+id = "asset.datapack.min-max"
+subsystem = "asset"
+member = "data pack version fields"
+since = "1.21.9"
+value = "data packs use `min_format` / `max_format` instead of `pack_format`; resource packs keep `pack_format` + `supported_formats`"
+conf = "★★★"
+symbols = ["min_format", "max_format"]
+
+[[row]]
+id = "asset.supported-formats"
+subsystem = "asset"
+member = "`supported_formats` + `overlays`"
+since = "1.20.2"
+value = "`pack.supported_formats` (bare int, `[min, max]` array or `{min_inclusive, max_inclusive}` object; `pack_format` stays required and must fall inside it) and `overlays.entries[{formats, directory}]` for per-version variant directories beside `assets/`"
+conf = "★"
+note = "first-version not re-verified; the semantics are ★★"
+symbols = ["supported_formats", "min_inclusive", "max_inclusive"]
+
+# ---- font assets ----
+
+[[row]]
+id = "asset.font.filter"
+subsystem = "asset"
+member = "font provider `filter`"
+since = "1.20.5"
+value = "optional object on any provider gating it on a client option: `{\"uniform\": true}` (only when Force Unicode Font is on), `{\"jp\": true}` (Japanese Glyph Variants)"
+conf = "★★★"
+note = "added 24w06a"
+
+[[row]]
+id = "asset.font.with-font.rl"
+subsystem = "asset"
+member = "`Style#withFont`"
+since = "1.20.1"
+until = "26.1"
+value = "takes the font's `ResourceLocation` (e.g. `mymod:icons` → `assets/mymod/font/icons.json`)"
+conf = "★★"
+
+[[row]]
+id = "asset.font.with-font.desc"
+subsystem = "asset"
+member = "`Style#withFont`"
+since = "26.1"
+value = "takes a `FontDescription`: `withFont(new FontDescription.Resource(loc))`"
+conf = "★★"
+symbols = ["FontDescription"]
+
+[[row]]
+id = "asset.font.263-background"
+subsystem = "asset"
+kind = "change"
+member = "text background rendering"
+since = "26.3"
+value = "`Font#prepareBackground(...)` added and the separate `text_background` shaders removed (text backgrounds render through the text shaders). Font assets byte-identical 26.2 → 26.4-snapshot-8"
+conf = "★★★"
+
+[[row]]
+id = "asset.font.263-linear"
+subsystem = "asset"
+loader = "neoforge"
+kind = "change"
+member = "`Font#enableTextTextureLinearFiltering`"
+since = "26.3"
+value = "deprecated for removal by NeoForge 26.3"
+conf = "★★★"
+
+# ---- localization keys ----
+
+[[row]]
+id = "asset.lang.key-category.old"
+subsystem = "asset"
+member = "keybind category lang key"
+since = "1.20.1"
+until = "1.21.9"
+value = "`key.categories.<modid>` (reuse vanilla `key.categories.movement`, `.inventory`, `.gameplay`, `.ui`, `.misc` first)"
+conf = "★★★"
+
+[[row]]
+id = "asset.lang.key-category.new"
+subsystem = "asset"
+member = "keybind category lang key"
+since = "1.21.9"
+value = "`key.category.<ns>.<path>` (categories became a registered `KeyMapping.Category` record)"
+conf = "★★★"
+
+[[row]]
+id = "asset.lang.neoforge-config"
+subsystem = "asset"
+loader = "neoforge"
+kind = "change"
+member = "config-UI section lang keys"
+since = "26.3"
+value = "section types renamed to LOCAL/SYNCED and NeoForge's own section lang keys renamed to match (#3574); entries stay `<modid>.configuration.<path>`"
+conf = "★★★"
+
+[[row]]
+id = "asset.lang.mod-description.both"
+subsystem = "asset"
+loader = "neoforge"
+member = "mod description lang key"
+since = "26.2"
+until = "26.3"
+value = "`neoforge.screen.mods.info.description.<modid>` (overhauled mods screen), with the `fml.menu.mods.info.description.<modid>` fallback still read"
+conf = "★★★"
+
+[[row]]
+id = "asset.lang.mod-description.new"
+subsystem = "asset"
+loader = "neoforge"
+member = "mod description lang key"
+since = "26.3"
+value = "`neoforge.screen.mods.info.description.<modid>` only; the `fml.menu.mods.info.description.<modid>` fallback is removed"
+conf = "★★★"

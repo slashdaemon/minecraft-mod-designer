@@ -1,0 +1,252 @@
+# Version-bound visual facts (from design-language §0, §3, §6, §8–§11).
+# Source: javap -p -constants over the official client jars, sprite/.mcmeta diff, Mojang patch notes.
+
+# ---- screen backgrounds ----
+
+[[row]]
+id = "design.background.dirt"
+subsystem = "screen"
+member = "menu background art"
+since = "1.20.1"
+until = "1.20.5"
+value = "out of world: the dirt tile `options_background.png` (32×32); in world: the `0xC0101010 → 0xD0101010` gradient. No blur"
+conf = "★★★"
+
+[[row]]
+id = "design.background.menu"
+subsystem = "screen"
+member = "menu background art"
+since = "1.20.5"
+value = "semi-transparent `menu_background.png` / `inworld_menu_background.png` (still 32×32 tiles) plus a blur pass whose strength is the **Menu Background Blur** accessibility slider (`MenuBlurRadius` uniform, 0–10). In-game screens (containers, book) are explicitly not blurred. List backgrounds `menu_list_background.png` / `inworld_menu_list_background.png`, also 32×32"
+conf = "★★★"
+note = "menu background + blur at 24w09a (pack_format 28)"
+
+[[row]]
+id = "design.background.code-1211"
+subsystem = "screen"
+member = "vanilla screen background"
+since = "1.21.1"
+until = "1.21.2"
+note = "decompiled 1.21.1"
+code = """
+public void renderBackground(GuiGraphics g, int mx, int my, float dt) {
+    if (mc.level == null) renderPanorama(g, dt);
+    applyBlur(dt);            // the "frosted glass" pass
+    renderMenuBackground(g);  // tiles menu_background.png at 32×32
+}
+public void renderInGameBackground(GuiGraphics g) {          // container-style screens
+    g.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
+}
+"""
+conf = "★★★"
+symbols = ["renderMenuBackground", "renderPanorama", "renderInGameBackground"]
+
+[[row]]
+id = "design.panorama.263"
+subsystem = "screen"
+kind = "change"
+member = "main-menu panorama"
+since = "26.3"
+value = "replaced (again in 26.4-snapshot-7); irrelevant to mod screens"
+conf = "★★"
+
+# ---- Z / layering ----
+
+[[row]]
+id = "design.z.layers"
+subsystem = "render"
+member = "Z layering"
+since = "1.20.1"
+until = "1.21.6"
+value = "screen background / widgets z 0 · container item model **150** · item decorations (count, durability, cooldown) **200** · dragged/held stack 100 / 200 / 500 (`AbstractContainerScreen` constants) · tooltip **400**"
+conf = "★★★"
+
+[[row]]
+id = "design.z.push-translate"
+subsystem = "render"
+member = "draw above something"
+since = "1.20.1"
+until = "1.21.6"
+note = "always restore"
+code = """
+graphics.pose().pushPose();
+graphics.pose().translate(0, 0, 300);
+// … draw …
+graphics.pose().popPose();
+"""
+conf = "★★★"
+symbols = ["pushPose", "popPose"]
+
+[[row]]
+id = "design.z.strata"
+subsystem = "render"
+member = "Z layering"
+since = "1.21.6"
+value = "no Z at all: `pose()` is a 2D `Matrix3x2fStack`; ordering is strata + bounds + sort key. Use `nextStratum()` and `setTooltipForNextFrame(...)` (see `topics/gui-render-state.md`)"
+silent = true
+conf = "★★★"
+symbols = ["nextStratum", "setTooltipForNextFrame", "Matrix3x2fStack"]
+
+# ---- colors ----
+
+[[row]]
+id = "design.color.texture-tint"
+subsystem = "render"
+kind = "change"
+member = "`CommonColors.TEXTURE_TINT_COLORS`"
+since = "26.4"
+value = "added; every other `CommonColors` constant unchanged"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["TEXTURE_TINT_COLORS"]
+
+# ---- text ----
+
+[[row]]
+id = "design.text.draw-return"
+subsystem = "render"
+member = "`drawString` return value"
+since = "1.20.1"
+until = "1.21.6"
+value = "the end-x `int`: `x + (shadow ? 1 : 0)` past the last glyph, so the shadow adds 1 to the reported width"
+conf = "★★★"
+
+[[row]]
+id = "design.text.wrap.gg"
+subsystem = "render"
+member = "word-wrapped text"
+since = "1.20.1"
+until = "26.1"
+value = "`GuiGraphics#drawWordWrap(...)`, or `Font#split(text, maxWidth)` and draw lines at a pitch of 9"
+conf = "★★★"
+symbols = ["drawWordWrap"]
+
+[[row]]
+id = "design.text.wrap.void"
+subsystem = "render"
+member = "word-wrapped text"
+since = "26.1"
+until = "26.3"
+value = "`GuiGraphicsExtractor#textWithWordWrap(...)` returns `void`; grow the panel by `9 × lines`"
+conf = "★★★"
+symbols = ["textWithWordWrap"]
+
+[[row]]
+id = "design.text.wrap.int"
+subsystem = "render"
+member = "word-wrapped text"
+since = "26.3"
+value = "`textWithWordWrap(...)` returns the next free y as `int`: stack paragraphs with it instead of re-measuring"
+conf = "★★★"
+symbols = ["textWithWordWrap"]
+
+# ---- tooltips ----
+
+[[row]]
+id = "design.tooltip.gap.always"
+subsystem = "render"
+member = "tooltip first-line gap"
+since = "1.20.1"
+until = "26.3"
+value = "multi-line tooltips always get a **2 px** gap between line 1 and line 2; single-line tooltips trim 2 from the height"
+conf = "★★★"
+
+[[row]]
+id = "design.tooltip.gap.item-only"
+subsystem = "render"
+member = "tooltip first-line gap"
+since = "26.3"
+silent = true
+value = "the 2 px gap applies **only when `extraSpaceAfterFirstLine` is true**, i.e. item tooltips; text/widget tooltips get no gap and the −2 trim, so they are **4 px shorter** than on 26.2. The gap now *means* \"this is an item\": pass `extraSpaceAfterFirstLine = true` for a title + body readout, leave it off for plain help text"
+conf = "★★★"
+symbols = ["extraSpaceAfterFirstLine"]
+
+[[row]]
+id = "design.tooltip.mc-313103"
+subsystem = "render"
+kind = "gotcha"
+member = "MC-313103"
+since = "26.4"
+value = "the first-line gap is misplaced when an item name wraps; open on 26.4-snapshot-8, expect further tweaks"
+conf = "★★"
+
+# ---- highlight / focus ----
+
+[[row]]
+id = "design.highlight.shared"
+subsystem = "render"
+member = "hover vs keyboard focus"
+since = "1.20.1"
+until = "26.4"
+value = "one shared sprite: `isSelected() = isHovered() || isFocused()`, no separate focus sprite. Focus is otherwise shown only by the narrator and, in some subclasses, `AbstractWidget#renderFocusBorder`; add a distinct focus ring yourself"
+conf = "★★★"
+
+[[row]]
+id = "design.highlight.input-mode"
+subsystem = "render"
+member = "hover vs keyboard focus"
+since = "26.4"
+value = "`isHighlighted()`: *hovered* when the last input was the mouse, *focused* when it was the keyboard (`InputType.KEYBOARD_SELECTION`), never both. The cursor hides in keyboard mode and returns after 7 px of mouse movement; hovered list entries get a grey outline. Still one shared sprite; drive custom highlights from `isHighlighted()`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["isHighlighted", "KEYBOARD_SELECTION"]
+
+[[row]]
+id = "design.slot.keyboard"
+subsystem = "render"
+member = "slot drawing"
+since = "26.4"
+value = "each slot is drawn by a `SlotWidget` of exactly the same geometry (18 × 18, 1 px border, quick-craft tint `0x80FFFFFF`), so pitch, origins and frame math are unchanged. Slots can be keyboard-focused: give every slot a meaningful `Slot.Section` (`EQUIPMENT`, `CONTAINER`, `INPUT`, `SECOND_INPUT`, `FUEL`, `RESULT`, `INVENTORY`, `HOTBAR`) so Tab moves between groups in vanilla order and the narrator names the group. In keyboard mode the carried item is drawn offset by 2 px (`KEYBOARD_CARRIED_ITEM_OFFSET`)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["SlotWidget", "Slot.Section", "KEYBOARD_CARRIED_ITEM_OFFSET"]
+
+# ---- header/footer layout ----
+
+[[row]]
+id = "design.layout.content-margin.private"
+subsystem = "screen"
+member = "header/footer content top margin"
+since = "1.20.1"
+until = "26.4"
+value = "**30**, as private `CONTENT_MARGIN_TOP` on `HeaderAndFooterLayout` (header/footer height 33, `MAGIC_PADDING` 13)"
+conf = "★★★"
+
+[[row]]
+id = "design.layout.content-margin.public"
+subsystem = "screen"
+member = "header/footer content top margin"
+since = "26.4"
+value = "public `DEFAULT_CONTENT_MARGIN_TOP` (30) + `setContentMarginTop(int)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["DEFAULT_CONTENT_MARGIN_TOP", "setContentMarginTop"]
+
+# ---- could not verify ----
+
+[[row]]
+id = "design.unverified.palette"
+subsystem = "render"
+kind = "unverified"
+member = "the conventional panel palette"
+since = "26.3"
+value = "`#FFFFFF`/`#C6C6C6`/`#555555`/`#8B8B8B`/`#373737`/`#212121` is derived from vanilla art (★★), not a source constant, and was not re-derived for 26.3/26.4"
+conf = "★"
+
+[[row]]
+id = "design.unverified.264-runtime"
+subsystem = "render"
+kind = "unverified"
+member = "26.4 runtime appearance"
+since = "26.4"
+value = "nothing was rendered: the grey hover outline color on list entries, the keyboard-mode carried-item look and the F3 Auto debug scale were read from constants/patch notes, not screenshots. All 26.4 facts are snapshot-8 only; s7 was not diffed separately"
+conf = "★"
+
+[[row]]
+id = "design.unverified.263-shaders"
+subsystem = "render"
+kind = "unverified"
+member = "visual intent of 26.3/26.4 shader edits"
+since = "26.3"
+value = "`box_blur.fsh`, GUI/text shaders gaining `layout(location)`: no visual change is stated by Mojang and none was measured"
+conf = "★"

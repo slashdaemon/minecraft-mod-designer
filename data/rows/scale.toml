@@ -1,0 +1,207 @@
+# GUI scale, window and resize APIs (from render-pipeline §8, assets-and-fonts §4.3–4.3a, design-language §13).
+# Source: javap over the official client jars; 26.3/26.4 bytecode (SDL3 window).
+
+[[row]]
+id = "scale.gui-scale.double"
+subsystem = "scale"
+member = "`Window#getGuiScale()` / `setGuiScale(...)`"
+since = "1.20.1"
+until = "1.21.6"
+value = "`double`"
+conf = "★★★"
+
+[[row]]
+id = "scale.gui-scale.int"
+subsystem = "scale"
+member = "`Window#getGuiScale()` / `setGuiScale(...)`"
+since = "1.21.6"
+value = "`int`"
+conf = "★★★"
+
+[[row]]
+id = "scale.gui-width"
+subsystem = "scale"
+member = "`guiWidth()` / `guiHeight()` on the graphics object"
+since = "1.20.5"
+value = "`g.guiWidth()` / `g.guiHeight()` (logical size, same as `Screen#width/height`)"
+conf = "★★★"
+symbols = ["guiWidth", "guiHeight"]
+
+[[row]]
+id = "scale.window-handle.get"
+subsystem = "scale"
+member = "native window handle"
+since = "1.20.1"
+until = "1.21.9"
+value = "`Window#getWindow()` (the GLFW handle)"
+conf = "★★★"
+
+[[row]]
+id = "scale.window-handle.handle"
+subsystem = "scale"
+member = "native window handle"
+since = "1.21.9"
+value = "`Window#handle()`"
+conf = "★★★"
+
+[[row]]
+id = "scale.cursor"
+subsystem = "scale"
+member = "cursor shape"
+since = "1.21.9"
+value = "`Window#selectCursor(...)` / `setAllowCursorChanges(...)`"
+conf = "★★★"
+symbols = ["selectCursor", "setAllowCursorChanges"]
+
+[[row]]
+id = "scale.is-minimized"
+subsystem = "scale"
+member = "`Window#isMinimized()`"
+since = "1.21.4"
+until = "26.3"
+value = "present"
+conf = "★★★"
+symbols = ["isMinimized"]
+
+[[row]]
+id = "scale.focus.active"
+subsystem = "scale"
+member = "window focus"
+since = "1.20.1"
+until = "26.1"
+value = "`setWindowActive` tracks focus"
+conf = "★★"
+
+[[row]]
+id = "scale.focus.is-focused"
+subsystem = "scale"
+member = "window focus"
+since = "26.1"
+value = "`Window#isFocused()` replaces `setWindowActive`"
+conf = "★★★"
+
+[[row]]
+id = "scale.fullscreen.glfw"
+subsystem = "scale"
+member = "fullscreen API"
+since = "1.20.1"
+until = "26.3"
+value = "`isFullscreen()`, `toggleFullScreen()`, `getRefreshRate()`"
+conf = "★★★"
+symbols = ["toggleFullScreen", "getRefreshRate"]
+
+[[row]]
+id = "scale.fullscreen.sdl"
+subsystem = "scale"
+member = "fullscreen API"
+since = "26.3"
+value = "`isFullscreen`/`isMinimized`/`toggleFullScreen`/`getRefreshRate` removed; `setFullscreen(boolean)` and `setExclusiveFullscreen(...)` added"
+conf = "★★★"
+symbols = ["setFullscreen", "setExclusiveFullscreen"]
+
+[[row]]
+id = "scale.min-window.none"
+subsystem = "scale"
+member = "minimum window size"
+since = "1.20.1"
+until = "26.3"
+value = "none: GLFW `glfwSetWindowSizeLimits(handle, -1, -1, maxTex, maxTex)` sets only a maximum, so 320×240 is just the per-scale-step reference"
+conf = "★★★"
+
+[[row]]
+id = "scale.min-window.sdl"
+subsystem = "scale"
+member = "minimum window size"
+since = "26.3"
+value = "`Window.MIN_WINDOW_WIDTH = 320` / `MIN_WINDOW_HEIGHT = 240`, enforced on the window"
+conf = "★★★"
+symbols = ["MIN_WINDOW_WIDTH", "MIN_WINDOW_HEIGHT"]
+
+[[row]]
+id = "scale.framebuffer.glfw"
+subsystem = "scale"
+member = "framebuffer size source"
+since = "1.20.1"
+until = "26.3"
+value = "`glfwGetFramebufferSize`; GLFW default window flags"
+conf = "★★★"
+
+[[row]]
+id = "scale.framebuffer.sdl"
+subsystem = "scale"
+member = "framebuffer size source"
+since = "26.3"
+value = "`SDL_GetWindowSizeInPixels` (physical pixels); window created `SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY`; mouse positions are floats in window points, mapped with the same `x * guiScaledWidth / screenWidth`. `calculateScale` is byte-identical to 26.2"
+conf = "★★★"
+
+[[row]]
+id = "scale.pixel-density"
+subsystem = "scale"
+member = "`Window#getPixelDensity()`"
+since = "26.3"
+value = "`SDL_GetWindowPixelDensity`; vanilla uses it **only** for the IME candidate rectangle and F3 system specs, never for GUI scale"
+conf = "★★★"
+symbols = ["getPixelDensity"]
+
+[[row]]
+id = "scale.pixel-density.gotcha"
+subsystem = "scale"
+kind = "gotcha"
+silent = true
+member = "never multiply by `getPixelDensity()`"
+since = "26.3"
+value = "density is already in the framebuffer and the integer GUI scale; multiplying double-scales the UI on Retina/HiDPI. Use it only to convert GUI rects to OS window points, as the IME rect does. No `SDL_*DPI*` hints or display-scale calls are used"
+conf = "★★★"
+
+[[row]]
+id = "scale.borderless-padding"
+subsystem = "scale"
+member = "borderless-fullscreen padding"
+since = "26.3"
+value = "subtracts 1 px from the framebuffer width on Windows (`BORDERLESS_FULLSCREEN_PADDING = 1`)"
+conf = "★★★"
+
+[[row]]
+id = "scale.debug-gui-scale"
+subsystem = "scale"
+member = "`debugGuiScale` option"
+since = "26.3"
+value = "separate GUI scale for the F3 overlay only (default Auto); your HUD uses the normal GUI scale, so don't assume F3 text is drawn at the player's scale"
+conf = "★★★"
+
+[[row]]
+id = "scale.wayland"
+subsystem = "scale"
+kind = "gotcha"
+member = "Linux HiDPI"
+since = "26.3"
+value = "26.3 prefers native Wayland; fractional-scale compositors should give a full-resolution framebuffer and so a higher auto scale than under XWayland (not tested)"
+conf = "★"
+
+[[row]]
+id = "scale.window-264"
+subsystem = "scale"
+kind = "change"
+member = "`Window` API"
+since = "26.4"
+value = "7-arg public `Window` ctor removed (8-arg remains); adds `show()`, `isWayland()`, `setNeedsBorderlessFullscreenPadding(boolean)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "scale.unverified.hidpi-sdl"
+subsystem = "scale"
+kind = "unverified"
+member = "HiDPI behaviour by OS under SDL3"
+since = "26.3"
+value = "Wayland fractional scaling, Windows per-monitor DPI and macOS Retina are inferred from SDL defaults and bytecode, not tested on hardware"
+conf = "★"
+
+[[row]]
+id = "scale.unverified.debug-auto"
+subsystem = "scale"
+kind = "unverified"
+member = "26.4 debug-overlay Auto scale"
+since = "26.4"
+value = "the `debugGuiScale` Auto algorithm was not decompiled; its value was read from constants/patch notes only"
+conf = "★"

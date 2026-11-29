@@ -1,0 +1,748 @@
+# UI library versions per MC line (old references/libraries.md, re-verified 2026-11-11 against the Modrinth
+# API, maven metadata and GitHub source). `loader` = the loader family a row is about; vanilla = all of the
+# library's loaders. Re-verify from maven before pinning: docs and GitHub Releases pages are often stale.
+
+# ---------------------------------------------------------------- config libraries
+
+[[row]]
+id = "lib.yacl.1201"
+subsystem = "library"
+member = "YACL"
+since = "1.20.1"
+until = "1.20.2"
+value = "`3.6.6+1.20.1` (Fabric / Forge; Forge: `compileOnly fg.deobf(\"dev.isxander:yet-another-config-lib:3.6.6+1.20.1-forge\")`); Forge is frozen here by policy"
+conf = "★★★"
+
+[[row]]
+id = "lib.yacl.121"
+subsystem = "library"
+member = "YACL"
+since = "1.21"
+until = "26.1"
+value = "`3.8.2` (`+1.21.1`, `+1.21.4`, `+1.21.6`, `+1.21.11` builds), Fabric + NeoForge"
+conf = "★★★"
+
+[[row]]
+id = "lib.yacl.26"
+subsystem = "library"
+member = "YACL"
+since = "26.1"
+until = "26.4"
+value = "`3.9.7+26.1/26.2/26.3` Fabric + NeoForge (LGPL-3.0+; dropped the `quilt` tag on 26.3): `modImplementation \"dev.isxander:yet-another-config-lib:3.9.7+26.3-fabric\"` / `-neoforge`"
+conf = "★★★"
+
+[[row]]
+id = "lib.yacl.264"
+subsystem = "library"
+member = "YACL"
+since = "26.4"
+value = "`3.9.10+26.4-fabric` (26.4-snapshot-7), Fabric only"
+conf = "★★★"
+
+[[row]]
+id = "lib.cloth.1201"
+subsystem = "library"
+member = "Cloth Config"
+since = "1.20.1"
+until = "1.20.2"
+value = "`11.1.136` (Fabric / Forge; no NeoForge build for 1.20.1): Forge `api fg.deobf(\"me.shedaniel.cloth:cloth-config-forge:11.1.136\")`"
+conf = "★★★"
+
+[[row]]
+id = "lib.cloth.1211"
+subsystem = "library"
+member = "Cloth Config"
+since = "1.21"
+until = "1.21.2"
+value = "`15.0.140`"
+conf = "★★★"
+
+[[row]]
+id = "lib.cloth.12111"
+subsystem = "library"
+member = "Cloth Config"
+since = "1.21.11"
+until = "26.1"
+value = "`21.11.153`"
+conf = "★★★"
+
+[[row]]
+id = "lib.cloth.261"
+subsystem = "library"
+member = "Cloth Config"
+since = "26.1"
+until = "26.2"
+value = "`26.1.154`"
+conf = "★★★"
+
+[[row]]
+id = "lib.cloth.262"
+subsystem = "library"
+member = "Cloth Config"
+since = "26.2"
+until = "26.3"
+value = "`26.2.155`"
+conf = "★★★"
+
+[[row]]
+id = "lib.cloth.263"
+subsystem = "library"
+member = "Cloth Config"
+since = "26.3"
+until = "26.4"
+value = "`26.3.159` (Fabric + NeoForge); no 26.4 build. Fabric: `modApi(\"me.shedaniel.cloth:cloth-config-fabric:26.3.159\") { exclude group: \"net.fabricmc.fabric-api\" }`; NeoForge: `implementation \"me.shedaniel.cloth:cloth-config-neoforge:26.3.159\"`"
+conf = "★★★"
+
+[[row]]
+id = "lib.midnightlib.1201"
+subsystem = "library"
+member = "MidnightLib"
+since = "1.20.1"
+until = "1.20.2"
+value = "`1.9.3` Fabric / `1.9.2` Forge"
+conf = "★★★"
+
+[[row]]
+id = "lib.midnightlib.1211"
+subsystem = "library"
+member = "MidnightLib"
+since = "1.21.1"
+until = "26.4"
+value = "`1.10.0` on every band (Fabric / NeoForge / Quilt), MIT"
+conf = "★★★"
+
+[[row]]
+id = "lib.fzzy"
+subsystem = "library"
+member = "Fzzy Config"
+since = "1.20.1"
+until = "26.4"
+value = "`0.7.7` (`0.7.7+fix3` on 26.3); Fabric + NeoForge, Forge on 1.20.1; TDL-M licence"
+conf = "★★★"
+
+[[row]]
+id = "lib.fcap.1201"
+subsystem = "library"
+member = "Forge Config API Port"
+since = "1.20.1"
+until = "1.20.2"
+value = "`8.0.3`"
+conf = "★★★"
+
+[[row]]
+id = "lib.fcap.12111"
+subsystem = "library"
+member = "Forge Config API Port"
+since = "1.21.11"
+until = "26.1"
+value = "`21.11.1`"
+conf = "★★★"
+
+[[row]]
+id = "lib.fcap.261"
+subsystem = "library"
+member = "Forge Config API Port"
+since = "26.1"
+until = "26.2"
+value = "`26.1.5`"
+conf = "★★★"
+
+[[row]]
+id = "lib.fcap.262"
+subsystem = "library"
+member = "Forge Config API Port"
+since = "26.2"
+until = "26.3"
+value = "`26.2.1`"
+conf = "★★★"
+
+[[row]]
+id = "lib.fcap.263"
+subsystem = "library"
+member = "Forge Config API Port"
+since = "26.3"
+until = "26.4"
+value = "`26.3.1` (Fabric, Forge and NeoForge; MPL-2.0)"
+conf = "★★★"
+
+[[row]]
+id = "lib.fcap.263-mapping"
+subsystem = "library"
+member = "Forge Config API Port vs LOCAL/SYNCED"
+kind = "unverified"
+since = "26.3"
+until = "26.4"
+value = "whether 26.3.1 maps COMMON/SERVER onto NeoForge's LOCAL/SYNCED cleanly was not read in source"
+conf = "★"
+
+[[row]]
+id = "lib.resourceful.1211"
+subsystem = "library"
+member = "Resourceful Config"
+since = "1.21"
+until = "1.21.2"
+value = "`3.0.11` (one major per MC version)"
+conf = "★★★"
+
+[[row]]
+id = "lib.resourceful.262"
+subsystem = "library"
+member = "Resourceful Config"
+since = "26.2"
+until = "26.3"
+value = "`5.0.1`"
+conf = "★★★"
+
+[[row]]
+id = "lib.resourceful.263"
+subsystem = "library"
+member = "Resourceful Config"
+since = "26.3"
+until = "26.4"
+value = "`6.0.2` (Fabric + NeoForge, MIT; artifact `resourcefulconfig-fabric-26.3`)"
+conf = "★★★"
+
+[[row]]
+id = "lib.puzzle.263"
+subsystem = "library"
+member = "Puzzle"
+since = "26.3"
+until = "26.4"
+value = "`2.3.1` (Fabric / NeoForge / Quilt, MIT)"
+conf = "★★★"
+
+[[row]]
+id = "lib.mezzconfig.old"
+subsystem = "library"
+member = "MezzConfigGUI"
+since = "1.20.1"
+until = "26.3"
+value = "`0.5.x` (Fabric + NeoForge; Forge on 1.20.1/1.21.1); young (first published 2026-09-16): watch, don't depend"
+conf = "★"
+
+[[row]]
+id = "lib.mezzconfig.263"
+subsystem = "library"
+member = "MezzConfigGUI"
+since = "26.3"
+until = "26.4"
+value = "`mc26.3-0.6.3` [beta], Fabric + NeoForge, MIT; young: watch, don't depend"
+conf = "★"
+
+[[row]]
+id = "lib.configured"
+subsystem = "library"
+member = "Configured (MrCrayfish, end-user mod)"
+since = "1.20.1"
+until = "26.3"
+value = "latest `2.7.6+26.2` on GitHub/CurseForge (not on Modrinth: that slug is an unrelated mod)"
+conf = "★★★"
+
+[[row]]
+id = "lib.configured.263"
+subsystem = "library"
+member = "Configured (MrCrayfish, end-user mod)"
+kind = "gotcha"
+since = "26.3"
+until = "26.4"
+value = "no 26.3 build and no `multiloader/26.3` branch on GitHub (CurseForge not queried)"
+conf = "★★★"
+
+[[row]]
+id = "lib.catalogue"
+subsystem = "library"
+member = "Catalogue (MrCrayfish, end-user mod)"
+since = "1.20.1"
+until = "26.4"
+value = "`1.12.3+26.3` (Fabric + NeoForge) back to 1.20.1; no Forge artifacts from 26.1.2 on; GitHub/CurseForge only"
+conf = "★★★"
+
+# ---------------------------------------------------------------- UI frameworks
+
+[[row]]
+id = "lib.owo.fabric"
+subsystem = "library"
+member = "owo-lib / owo-ui"
+loader = "fabric"
+since = "1.21.11"
+until = "26.3"
+value = "`0.13.1+26.2` is the last (Fabric/Quilt), MIT; XML hot-reload"
+conf = "★★★"
+
+[[row]]
+id = "lib.owo.263"
+subsystem = "library"
+member = "owo-lib / owo-ui"
+kind = "gotcha"
+since = "26.3"
+until = "26.4"
+value = "no 26.3 build (issue #503 open); don't make it a hard dependency on bands you carry forward"
+conf = "★★★"
+
+[[row]]
+id = "lib.owo.neoforge"
+subsystem = "library"
+member = "owo-lib / owo-ui"
+loader = "neoforge"
+since = "1.21"
+until = "1.21.11"
+value = "stalled at `0.12.28` / 1.21.10; `0.12.15.6-beta.1+1.21` for 1.21.1 (2026-10-16). Modrinth's project-level `neoforge` tag is misleading"
+conf = "★★★"
+
+[[row]]
+id = "lib.spruceui"
+subsystem = "library"
+member = "SpruceUI"
+loader = "fabric"
+since = "1.21.8"
+until = "26.4"
+value = "`11.0.1+26.2` / `12.0.0+26.3`; vanilla-styled option screens; pulls `yumi-mc-foundation`; maven `maven.gegy.dev` is the source of truth"
+conf = "★★★"
+
+[[row]]
+id = "lib.libgui"
+subsystem = "library"
+member = "LibGui"
+loader = "fabric"
+since = "1.21.5"
+until = "26.4"
+value = "`17.0.0+26.2`; on 26.3 only `18.0.1+26.3-rc-2` (no final-tag build); Fabric only, MIT; bundle with `modImplementation include(...)`; maven `https://staging.alexiil.uk/maven/`"
+conf = "★★★"
+
+[[row]]
+id = "lib.malilib"
+subsystem = "library"
+member = "MaLiLib"
+loader = "fabric"
+since = "26.2"
+until = "26.4"
+value = "`0.29.6` (26.2) / `0.30.2` (26.3); masa's own framework, no third-party docs: don't adopt"
+conf = "★★★"
+
+[[row]]
+id = "lib.modernui"
+subsystem = "library"
+member = "ModernUI-MC"
+since = "26.1"
+until = "26.2"
+value = "`3.13.0.5` (all three loaders, LGPL); heavy own render stack; no 26.2/26.3 build"
+conf = "★★★"
+
+[[row]]
+id = "lib.lavender"
+subsystem = "library"
+member = "Lavender (owo docs)"
+since = "1.21"
+until = "1.21.2"
+value = "`0.1.15` max, last release 2025-01; effectively stale"
+conf = "★★★"
+
+[[row]]
+id = "lib.architectury"
+subsystem = "library"
+member = "Architectury API"
+since = "26.2"
+until = "26.4"
+value = "`21.1.12` (26.2) / `22.0.5` (26.3); covers 1.20.1 → 26.3, Forge ≤1.20.1; LGPL-3.0; a hard runtime dependency for users"
+conf = "★★★"
+
+# ---------------------------------------------------------------- recipe viewers
+
+[[row]]
+id = "lib.jei.1201"
+subsystem = "library"
+member = "JEI"
+since = "1.20.1"
+until = "1.20.2"
+value = "`15.74.0.234` (Fabric / Forge)"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.1211"
+subsystem = "library"
+member = "JEI"
+since = "1.21"
+until = "1.21.2"
+value = "`19.70.0.469` (Fabric / Forge / NeoForge)"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.1218"
+subsystem = "library"
+member = "JEI"
+since = "1.21.8"
+until = "1.21.9"
+value = "`24.2.0.6` (`mezz.jei:jei-1.21.8-fabric:24.2.0.6` exists although Modrinth's filter hides it: trust maven)"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.12111"
+subsystem = "library"
+member = "JEI"
+since = "1.21.11"
+until = "26.1"
+value = "`27.54.0.116`"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.261"
+subsystem = "library"
+member = "JEI"
+since = "26.1"
+until = "26.2"
+value = "`29.53.0.115`"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.262"
+subsystem = "library"
+member = "JEI"
+since = "26.2"
+until = "26.3"
+value = "`30.48.0.244`"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.263"
+subsystem = "library"
+member = "JEI"
+since = "26.3"
+until = "26.4"
+value = "`31.17.0.109` (Fabric + NeoForge); artifacts `jei-26.3-{common-api,fabric-api,neoforge-api,common,fabric,neoforge,gui,lib}`, **no `jei-26.3-core`** (26.2 had one)"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.264"
+subsystem = "library"
+member = "JEI"
+since = "26.4"
+value = "none published; the `26.4` branch targets snapshot-6 and requires context-aware tooltips: `IIngredientRenderer.getTooltip(T, Item.TooltipContext, @Nullable Player, TooltipFlag)` becomes abstract (old `(T, TooltipFlag)` becomes the default)"
+conf = "★★★"
+note = "commit 2026-11-03, unreleased"
+
+[[row]]
+id = "lib.jei.quickmove"
+subsystem = "library"
+member = "JEI ghost-ingredient quickMove"
+since = "26.1"
+until = "26.4"
+value = "`IGhostIngredientHandler.quickMove(gui, ing)` for shift-click ghost moves"
+conf = "★★★"
+note = "JEI 29.1.0"
+
+[[row]]
+id = "lib.jei.plugin-additions"
+subsystem = "library"
+member = "JEI IModPlugin additions"
+since = "26.2"
+until = "26.4"
+value = "`configureJei(IJeiFeatures)` incl. `disableJeiGui()` (30.14.0), `registerSlotDisplayInterpreters` (30.20.0), `registerAdvancedSearch` (30.10.0)"
+conf = "★★★"
+
+[[row]]
+id = "lib.jei.aliases"
+subsystem = "library"
+member = "JEI ingredient aliases"
+since = "1.21"
+until = "26.4"
+value = "`registerIngredientAliases` (JEI 19.10.0+)"
+conf = "★★★"
+
+[[row]]
+id = "lib.rei.1201"
+subsystem = "library"
+member = "REI"
+since = "1.20.1"
+until = "1.20.2"
+value = "`12.1.785` (untouched since 2024-10)"
+conf = "★★★"
+
+[[row]]
+id = "lib.rei.1211"
+subsystem = "library"
+member = "REI"
+since = "1.21"
+until = "1.21.2"
+value = "`16.0.799` (untouched since 2025-02)"
+conf = "★★★"
+
+[[row]]
+id = "lib.rei.12111"
+subsystem = "library"
+member = "REI"
+since = "1.21.11"
+until = "26.1"
+value = "`21.11.816`"
+conf = "★★★"
+
+[[row]]
+id = "lib.rei.261"
+subsystem = "library"
+member = "REI"
+since = "26.1"
+until = "26.2"
+value = "`26.1.819`"
+conf = "★★★"
+
+[[row]]
+id = "lib.rei.262"
+subsystem = "library"
+member = "REI"
+since = "26.2"
+until = "26.3"
+value = "`26.2.820` (Modrinth) / `.821` (maven)"
+conf = "★★★"
+
+[[row]]
+id = "lib.rei.263"
+subsystem = "library"
+member = "REI"
+since = "26.3"
+until = "26.4"
+value = "`26.3.824` (Fabric `release`, NeoForge `beta`); no 26.4 branch. On NeoForge, JEI is the safer bet"
+conf = "★★★"
+
+[[row]]
+id = "lib.emi"
+subsystem = "library"
+member = "EMI"
+since = "1.20.1"
+until = "1.21.2"
+value = "`1.1.24` (2026-05-13) for 1.21.1 is the last; write an `EmiPlugin` here (cheap, loyal users). Its README maven (`repo.sleeping.town`) stops at `1.1.0+1.20.4`"
+conf = "★★★"
+
+[[row]]
+id = "lib.emi.none"
+subsystem = "library"
+member = "EMI"
+kind = "gotcha"
+since = "1.21.2"
+value = "no EMI build after 1.21.1 (port issue #1111 closed without a port; an unofficial 26.1/26.2 fork is self-labelled unstable): don't integrate or advertise EMI support"
+conf = "★★★"
+
+# ---------------------------------------------------------------- mods lists, guidebooks, controllers
+
+[[row]]
+id = "lib.modmenu.1201"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "1.20.1"
+until = "1.20.2"
+value = "`7.2.2`"
+conf = "★★★"
+
+[[row]]
+id = "lib.modmenu.1211"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "1.21"
+until = "1.21.2"
+value = "`11.0.5`"
+conf = "★★★"
+
+[[row]]
+id = "lib.modmenu.12111"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "1.21.11"
+until = "26.1"
+value = "`17.0.1`"
+conf = "★★★"
+
+[[row]]
+id = "lib.modmenu.261"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "26.1"
+until = "26.2"
+value = "`18.0.2`"
+conf = "★★★"
+
+[[row]]
+id = "lib.modmenu.262"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "26.2"
+until = "26.3"
+value = "`20.0.3`"
+conf = "★★★"
+
+[[row]]
+id = "lib.modmenu.263"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "26.3"
+until = "26.4"
+value = "`21.0.0`"
+conf = "★★★"
+
+[[row]]
+id = "lib.modmenu.264"
+subsystem = "library"
+member = "Mod Menu"
+loader = "fabric"
+since = "26.4"
+value = "`22.0.0-alpha.4` (26.4-snapshot-8; alphas on maven `com.terraformersmc:modmenu`)"
+conf = "★★★"
+
+[[row]]
+id = "lib.modonomicon"
+subsystem = "library"
+member = "Modonomicon"
+since = "1.21"
+until = "26.4"
+value = "guidebook, all three loaders, MIT; `26.3-2.20.1` on 26.3"
+conf = "★★★"
+
+[[row]]
+id = "lib.guideme"
+subsystem = "library"
+member = "GuideME"
+loader = "neoforge"
+since = "1.20.1"
+value = "AE2's guidebook lib, NeoForge/Forge only; `26.3.7-alpha` on 26.3 (an alpha also exists for 26.4)"
+conf = "★★★"
+
+[[row]]
+id = "lib.patchouli.1201"
+subsystem = "library"
+member = "Patchouli"
+since = "1.20.1"
+until = "1.20.2"
+value = "`1.20.1-85` (CC-BY-NC-SA)"
+conf = "★★★"
+
+[[row]]
+id = "lib.patchouli.1211"
+subsystem = "library"
+member = "Patchouli"
+since = "1.21"
+until = "1.21.2"
+value = "`1.21.1-93`"
+conf = "★★★"
+
+[[row]]
+id = "lib.patchouli.gap"
+subsystem = "library"
+member = "Patchouli"
+kind = "gotcha"
+since = "1.21.2"
+value = "no build for 1.21.2–1.21.11 or 26.2/26.3 (26.1 is beta): prefer Modonomicon, or GuideME on NeoForge"
+conf = "★★★"
+
+[[row]]
+id = "lib.controlify.263"
+subsystem = "library"
+member = "Controlify"
+since = "26.3"
+until = "26.4"
+value = "`3.5.3+mc26.3` Fabric + NeoForge (LGPL-3.0+), the de facto controller mod; can use vanilla's bundled `lwjgl-sdl`. 3.5.0 replaced button-guide/adaptive-trigger APIs with rule-based contextual domains (`assets/<ns>/contextual/`)"
+conf = "★★★"
+
+[[row]]
+id = "lib.controlify.264"
+subsystem = "library"
+member = "Controlify"
+kind = "unverified"
+since = "26.4"
+value = "26.4 builds are Patreon-gated (`port/26.4` branch not read)"
+conf = "★"
+
+[[row]]
+id = "lib.controllable.263"
+subsystem = "library"
+member = "Controllable"
+since = "26.3"
+until = "26.4"
+value = "`0.26.2+26.3` (GitHub; not on Modrinth)"
+conf = "★★★"
+
+[[row]]
+id = "lib.midnightcontrols"
+subsystem = "library"
+member = "MidnightControls"
+since = "26.2"
+until = "26.3"
+value = "`1.12.1+26.2` is the last (MIT); no 26.3 build: use Controlify"
+conf = "★★★"
+
+[[row]]
+id = "lib.vanilla.no-gamepad"
+subsystem = "library"
+member = "vanilla controller support"
+kind = "gotcha"
+since = "26.3"
+value = "none: SDL3 is initialised VIDEO-only and the jar has no Gamepad/Joystick API use. 26.4's keyboard container navigation is an accessibility step, not controller support"
+conf = "★★★"
+
+[[row]]
+id = "lib.xaero-journeymap"
+subsystem = "library"
+member = "Xaero's Minimap / JourneyMap"
+since = "26.3"
+until = "26.4"
+value = "`26.6.2` / `26.3-6.0.10`, both All-Rights-Reserved; no 26.4 build; no exclusion-zone API (keep out of top-left / top-right, make your anchor configurable)"
+conf = "★★★"
+
+[[row]]
+id = "lib.betterf3"
+subsystem = "library"
+member = "BetterF3"
+since = "26.3"
+until = "26.4"
+value = "`20.0.0` (F/N/Q, MIT): replaces F3 wholesale, so `DebugScreenOverlay` mixins collide"
+conf = "★★★"
+
+[[row]]
+id = "lib.vulkanmod"
+subsystem = "library"
+member = "VulkanMod"
+since = "1.21.11"
+until = "26.2"
+value = "stops at `0.6.8` (1.21.11 / 26.1.2); superseded by vanilla Vulkan"
+conf = "★★★"
+
+[[row]]
+id = "lib.fabric-client-gametest"
+subsystem = "library"
+member = "fabric-client-gametest-api-v1"
+loader = "fabric"
+since = "1.21.4"
+value = "client game tests: `fabric-client-gametest` entrypoint, `FabricClientGameTest#runTest(ClientGameTestContext)` with `setScreen`, `waitForScreen`, `clickScreenButton(translationKey)`, input driving, `assertScreenshotEquals` / `assertScreenshotContains`; Gradle `fabricApi { configureTests { enableClientGameTests = true } }`"
+conf = "★★★"
+symbols = ["FabricClientGameTest"]
+
+[[row]]
+id = "lib.f3t-264"
+subsystem = "library"
+member = "F3+T reload of GUI sprites"
+kind = "gotcha"
+since = "26.4"
+value = "broken in 26.4 snapshots up to s7 (MC-312955), fixed in 26.4-snapshot-8"
+conf = "★★"
+
+[[row]]
+id = "lib.26.4-reality"
+subsystem = "library"
+member = "26.4 library availability"
+kind = "gotcha"
+since = "26.4"
+value = "only Mod Menu and YACL (Fabric) among UI libraries, plus GuideME alpha; no Sodium, Iris, JEI, REI or ImmediatelyFast build (Modrinth: 86 mods tagged `26.4-snapshot-8`). Plan 26.4 work as Fabric-only, vanilla widgets"
+conf = "★★★"
+
+[[row]]
+id = "lib.forge26.none"
+subsystem = "library"
+member = "Forge 26.x library support"
+loader = "forge"
+kind = "gotcha"
+since = "26.1"
+until = "26.4"
+value = "YACL, Cloth Config, JEI, REI, Sodium, Iris, ImmediatelyFast, Controlify, Architectury API, Catalogue, Resourceful Config and MidnightLib have no Forge 26.x build (Modrinth 26.3 tags: forge 2,816 vs neoforge 5,625 vs fabric 10,005)"
+conf = "★★★"

@@ -1,0 +1,884 @@
+# Container screens and slots (screen-widget-api §5, §6.3 snapback, §10 container rows).
+# Source: javap over the official client jars (1.20.1 … 26.4-snapshot-8); NeoForge primers where marked ★★.
+
+# ---------------------------------------------------------------- AbstractContainerMenu helpers
+
+[[row]]
+id = "container.inv-slots.loops"
+subsystem = "container"
+member = "player inventory slots"
+since = "1.20.1"
+until = "1.21.2"
+value = "no helper: write the 3×9 + hotbar loops (`topics/containers.md`)"
+conf = "★★★"
+
+[[row]]
+id = "container.inv-slots.helper"
+subsystem = "container"
+member = "player inventory slots"
+since = "1.21.2"
+value = "`addStandardInventorySlots(inv, 8, 84)` (= `addInventoryExtendedSlots(inv, x, y)` + `addInventoryHotbarSlots(inv, x, y + 58)`) reproduces the canonical block"
+conf = "★★★"
+symbols = ["addStandardInventorySlots", "addInventoryExtendedSlots", "addInventoryHotbarSlots"]
+
+# ---------------------------------------------------------------- Slot
+
+[[row]]
+id = "container.slot.ctor4"
+subsystem = "container"
+member = "Slot constructor"
+since = "1.20.1"
+until = "26.4"
+value = "`Slot(Container, int slotIndex, int x, int y)`"
+conf = "★★★"
+
+[[row]]
+id = "container.slot.ctor5"
+subsystem = "container"
+member = "Slot constructor"
+since = "26.4"
+value = "`Slot(Container, int, int, int, Slot.Section)`; `+ getSection()`, `Component getNarrationName()` (nullable: falls back to the `SlotGroup` name, then contents)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["Slot.Section", "getSection", "getNarrationName"]
+
+[[row]]
+id = "container.slot.section"
+subsystem = "container"
+member = "Slot.Section"
+since = "26.4"
+value = "`EQUIPMENT, CONTAINER, INPUT, SECOND_INPUT, FUEL, RESULT, INVENTORY, HOTBAR`; slots are grouped by section into `SlotGroup`s (`extends AbstractContainerWidget`) with a fixed tab order"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["Slot.Section", "SlotGroup"]
+
+[[row]]
+id = "container.slotwidget"
+subsystem = "container"
+member = "SlotWidget"
+since = "26.4"
+value = "every slot is a focusable, narrated `SlotWidget extends AbstractWidget` (`WIDTH = HEIGHT = 18`, `BORDER = 1`, `QUICK_CRAFT_TINT_COLOR = 0x80FFFFFF`); this is what gives vanilla containers keyboard navigation and slot narration (snapshot-7+)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["SlotWidget"]
+
+# ---------------------------------------------------------------- AbstractContainerScreen hooks
+
+[[row]]
+id = "container.screen.bg.renderBg"
+subsystem = "container"
+member = "background hook"
+since = "1.20.1"
+until = "26.1"
+value = "`protected abstract void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY)`"
+conf = "★★★"
+symbols = ["renderBg"]
+
+[[row]]
+id = "container.screen.bg.extract4"
+subsystem = "container"
+member = "background hook"
+since = "26.1"
+until = "26.4"
+value = "`renderBg` is **gone**: override `extractBackground(GuiGraphicsExtractor, int, int, float)` inherited from `Screen`"
+conf = "★★★"
+symbols = ["extractBackground"]
+
+[[row]]
+id = "container.screen.bg.extract1"
+subsystem = "container"
+member = "background hook"
+since = "26.4"
+value = "override `extractBackground(GuiGraphicsExtractor)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractBackground"]
+
+[[row]]
+id = "container.screen.labels.render"
+subsystem = "container"
+member = "labels hook"
+since = "1.20.1"
+until = "26.1"
+value = "`renderLabels(GuiGraphics, int mouseX, int mouseY)`"
+conf = "★★★"
+symbols = ["renderLabels"]
+
+[[row]]
+id = "container.screen.labels.extract3"
+subsystem = "container"
+member = "labels hook"
+since = "26.1"
+until = "26.4"
+value = "`extractLabels(GuiGraphicsExtractor, int, int)`"
+conf = "★★★"
+symbols = ["extractLabels"]
+
+[[row]]
+id = "container.screen.labels.extract1"
+subsystem = "container"
+member = "labels hook"
+since = "26.4"
+value = "`extractLabels(GuiGraphicsExtractor)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractLabels"]
+
+[[row]]
+id = "container.screen.tooltip.render"
+subsystem = "container"
+member = "tooltip hook"
+since = "1.20.1"
+until = "26.1"
+value = "`renderTooltip(GuiGraphics, int, int)`; call it **after** `super.render(...)`"
+conf = "★★★"
+symbols = ["renderTooltip"]
+
+[[row]]
+id = "container.screen.tooltip.extract"
+subsystem = "container"
+member = "tooltip hook"
+since = "26.1"
+until = "26.4"
+value = "`extractTooltip(GuiGraphicsExtractor, int, int)`"
+conf = "★★★"
+symbols = ["extractTooltip"]
+
+[[row]]
+id = "container.screen.tooltip.slotwidget"
+subsystem = "container"
+member = "tooltip hook"
+since = "26.4"
+value = "`extractTooltip` and `getTooltipFromContainerItem(ItemStack)` **removed**: tooltips come from the `SlotWidget`'s `Supplier<Tooltip>` / `Function<Slot, Tooltip>`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["SlotWidget"]
+
+[[row]]
+id = "container.screen.extract-parts"
+subsystem = "container"
+member = "extract sub-hooks"
+since = "26.1"
+until = "26.4"
+value = "`extractContents`, `extractSlots(g, int, int)`, `extractSlot(g, Slot, int, int)`, `extractCarriedItem`, `extractFloatingItem`"
+conf = "★★★"
+symbols = ["extractContents", "extractSlots", "extractSlot", "extractCarriedItem", "extractFloatingItem"]
+
+[[row]]
+id = "container.screen.extract-parts.s8"
+subsystem = "container"
+member = "extract sub-hooks"
+since = "26.4"
+value = "`extractSlots(g)`, `extractLabels(g)`, `extractCarriedItem(g)`; `extractSlot(…)` **removed**"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractSlots", "extractCarriedItem"]
+
+[[row]]
+id = "container.screen.image-size.mutable"
+subsystem = "container"
+member = "imageWidth / imageHeight"
+since = "1.20.1"
+until = "26.1"
+value = "`protected int`, set in the constructor (defaults 176 × 166); recompute `inventoryLabelY = imageHeight - 94` if you change the height"
+conf = "★★★"
+
+[[row]]
+id = "container.screen.image-size.final"
+subsystem = "container"
+member = "imageWidth / imageHeight"
+since = "26.1"
+value = "**`protected final`**: pass them to `AbstractContainerScreen(T, Inventory, Component, int imageWidth, int imageHeight)`; named constants `DEFAULT_IMAGE_WIDTH = 176`, `DEFAULT_IMAGE_HEIGHT = 166`, `BACKGROUND_TEXTURE_WIDTH = BACKGROUND_TEXTURE_HEIGHT = 256`"
+conf = "★★★"
+symbols = ["DEFAULT_IMAGE_WIDTH", "DEFAULT_IMAGE_HEIGHT", "BACKGROUND_TEXTURE_WIDTH", "BACKGROUND_TEXTURE_HEIGHT"]
+
+[[row]]
+id = "container.screen.slotclicked.clicktype"
+subsystem = "container"
+member = "slotClicked"
+since = "1.20.1"
+until = "26.1"
+value = "`slotClicked(Slot, int slotId, int button, ClickType)`"
+conf = "★★★"
+symbols = ["ClickType"]
+
+[[row]]
+id = "container.screen.slotclicked.containerinput"
+subsystem = "container"
+member = "slotClicked"
+since = "26.1"
+until = "26.4"
+value = "`slotClicked(Slot, int, int, ContainerInput)` (`ClickType` → `ContainerInput`)"
+conf = "★★★"
+symbols = ["ContainerInput"]
+
+[[row]]
+id = "container.screen.slotclicked.slotwidget"
+subsystem = "container"
+member = "slotClicked"
+since = "26.4"
+value = "`slotClicked(SlotWidget, int, int, ContainerInput)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["ContainerInput", "SlotWidget"]
+
+[[row]]
+id = "container.screen.clickedoutside.5"
+subsystem = "container"
+member = "hasClickedOutside"
+since = "1.20.1"
+until = "26.1"
+value = "`hasClickedOutside(double mx, double my, int left, int top, int button)`"
+conf = "★★★"
+
+[[row]]
+id = "container.screen.clickedoutside.4"
+subsystem = "container"
+member = "hasClickedOutside"
+since = "26.1"
+until = "26.4"
+value = "`hasClickedOutside(double, double, int, int)`"
+conf = "★★★"
+
+[[row]]
+id = "container.screen.clickedoutside.2"
+subsystem = "container"
+member = "hasClickedOutside"
+since = "26.4"
+value = "`hasClickedOutside(double, double)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "container.screen.hotbarkey.int"
+subsystem = "container"
+member = "checkHotbarKeyPressed"
+since = "1.20.1"
+until = "26.1"
+value = "`checkHotbarKeyPressed(int, int)`"
+conf = "★★★"
+
+[[row]]
+id = "container.screen.hotbarkey.event"
+subsystem = "container"
+member = "checkHotbarKeyPressed"
+since = "26.1"
+value = "`checkHotbarKeyPressed(KeyEvent)`"
+conf = "★★★"
+symbols = ["KeyEvent"]
+
+[[row]]
+id = "container.screen.snapback"
+subsystem = "container"
+member = "snapback / quick-drop fields"
+since = "1.20.1"
+until = "26.1"
+value = "`SNAPBACK_SPEED = 100.0f`, `QUICKDROP_DELAY = 500` (private)"
+conf = "★★★"
+symbols = ["SNAPBACK_SPEED", "QUICKDROP_DELAY"]
+
+[[row]]
+id = "container.screen.snapback.removed"
+subsystem = "container"
+member = "snapback / quick-drop fields"
+kind = "change"
+since = "26.1"
+value = "snapback and quick-drop fields **removed**"
+conf = "★★★"
+
+[[row]]
+id = "container.screen.mouse-actions"
+subsystem = "container"
+member = "item-slot mouse actions"
+since = "26.1"
+until = "26.4"
+value = "`addItemSlotMouseAction(ItemSlotMouseAction)`"
+conf = "★★★"
+symbols = ["addItemSlotMouseAction", "ItemSlotMouseAction"]
+
+[[row]]
+id = "container.screen.mouse-actions.removed"
+subsystem = "container"
+member = "item-slot mouse actions"
+kind = "change"
+since = "26.4"
+value = "`addItemSlotMouseAction(…)` **removed**"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "container.screen.onmouseclickaction"
+subsystem = "container"
+member = "onMouseClickAction"
+since = "26.1"
+value = "`onMouseClickAction(Slot, ContainerInput)`"
+conf = "★★★"
+symbols = ["onMouseClickAction", "ContainerInput"]
+
+[[row]]
+id = "container.screen.hovered.field"
+subsystem = "container"
+member = "hovered slot"
+since = "1.20.1"
+until = "26.4"
+value = "`protected Slot hoveredSlot`"
+conf = "★★★"
+symbols = ["hoveredSlot"]
+
+[[row]]
+id = "container.screen.hovered.getter"
+subsystem = "container"
+member = "hovered slot"
+since = "26.4"
+value = "**`getHoveredSlot()` → `SlotWidget`**"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["getHoveredSlot", "SlotWidget"]
+
+[[row]]
+id = "container.screen.quickcraftslots.slot"
+subsystem = "container"
+member = "quickCraftSlots"
+since = "1.20.1"
+until = "26.4"
+value = "`Set<Slot> quickCraftSlots`"
+conf = "★★★"
+
+[[row]]
+id = "container.screen.quickcraftslots.widget"
+subsystem = "container"
+member = "quickCraftSlots"
+since = "26.4"
+value = "`Set<SlotWidget> quickCraftSlots`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["SlotWidget"]
+
+[[row]]
+id = "container.screen.slotwidget-api"
+subsystem = "container"
+member = "slot-widget management"
+since = "26.4"
+value = "`updateSlotWidgets()` (override/call when the visible slot set changes: tabs, recipe book), `setSlotWidgets(List<SlotWidget>)`, `getTabOrderGroup(Slot.Section)`, `updateScreenPositions()`, `updateLastQuickMoved(Slot)`, `keyReleased(KeyEvent)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["updateSlotWidgets", "setSlotWidgets", "updateScreenPositions", "updateLastQuickMoved", "SlotWidget", "Slot.Section"]
+
+[[row]]
+id = "container.screen.tab-groups"
+subsystem = "container"
+member = "slot tab-group constants"
+since = "26.4"
+value = "`EQUIPMENT 1, CONTAINER 2, BEFORE_INPUT 3, INPUT 4, SECOND_INPUT 5, FUEL 6, BETWEEN_INPUT_OUTPUT 7, RESULT 8, INVENTORY 9, HOTBAR 10` (`*_TAB_GROUP`)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "container.screen.keyboard-tuning"
+subsystem = "container"
+member = "keyboard tuning constants"
+since = "26.4"
+value = "`DOUBLE_KEY_PRESS_THRESHOLD_MS = 250`, `KEYBOARD_CARRIED_ITEM_OFFSET = 2`, `KEYBOARD_CARRIED_ITEM_SMOOTHING_MS = 50f`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["DOUBLE_KEY_PRESS_THRESHOLD_MS"]
+
+[[row]]
+id = "container.recipebook.slotclicked"
+subsystem = "container"
+member = "RecipeBookComponent"
+since = "26.4"
+value = "`slotClicked(SlotWidget)` (was `Slot`); `RecipeBookComponent` is `Updatable`, `+ isActive()`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["SlotWidget"]
+
+[[row]]
+id = "container.vanilla-widgets.s8"
+subsystem = "container"
+member = "vanilla station screens"
+kind = "change"
+since = "26.4"
+value = "stonecutter, loom, enchanting and merchant moved from custom `mouseClicked/Scrolled/Dragged` to real widgets (`IconRadioButton`, `EnchantmentOptionButton`, `MerchantScreen$TradeOfferButton(screen, MerchantOffer, OnPress)`) plus `repositionElements()`; stonecutter `RECIPES_START_Y` 14 → 15"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "container.input-captured"
+subsystem = "container"
+member = "inventory key closes the screen"
+since = "26.3"
+silent = true
+value = "`AbstractContainerScreen.keyPressed` checks `isInputCaptured()` first: a container screen with a search box must make that box return `capturesInput() = true`, or typing E closes the screen. `AbstractRecipeBookScreen`, `AbstractSignEditScreen`, `CreativeModeInventoryScreen` override `isInputCaptured()`"
+conf = "★★★"
+symbols = ["isInputCaptured", "capturesInput"]
+
+# ---------------------------------------------------------------- screen registration
+
+[[row]]
+id = "container.register.vanilla.private"
+subsystem = "container"
+member = "MenuScreens.register"
+since = "1.20.1"
+until = "26.4"
+value = "`private static` in vanilla: `register(MenuType<? extends M>, MenuScreens.ScreenConstructor<M, U>)`; `ScreenConstructor` = `U create(M menu, Inventory inv, Component title)`, so `MyScreen::new` matches. Reach it through your loader (below)"
+conf = "★★★"
+note = "verified through 26.3"
+
+[[row]]
+id = "container.register.vanilla.registry"
+subsystem = "container"
+member = "MenuScreens.register"
+since = "26.4"
+value = "backed by the client registry `BuiltInClientRegistries.MENU_SCREEN` (`bootstrap(WritableRegistry)`) instead of a private static map; `ScreenConstructor` is `public`. The id must equal the `MenuType`'s registry id"
+conf = "★★★"
+note = "26.4-snapshot-8; usage per the draft NeoForge 26.4 primer ★★"
+symbols = ["MENU_SCREEN", "BuiltInClientRegistries.MENU_SCREEN"]
+code = '''
+Registry.register(BuiltInClientRegistries.MENU_SCREEN, MY_MENU_ID, MyScreen::new);
+'''
+
+[[row]]
+id = "container.register.forge"
+subsystem = "container"
+member = "register the screen"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.2"
+value = "`MenuScreens.register(...)` inside `event.enqueueWork(...)` in `FMLClientSetupEvent` (mod bus); **not thread-safe otherwise**"
+conf = "★★★"
+code = '''
+@SubscribeEvent  // MOD bus
+public static void clientSetup(FMLClientSetupEvent event) {
+    event.enqueueWork(() -> MenuScreens.register(MY_MENU.get(), MyScreen::new));
+}
+'''
+
+[[row]]
+id = "container.register.neoforge"
+subsystem = "container"
+member = "register the screen"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.4"
+value = "`RegisterMenuScreensEvent` on the **mod** bus"
+conf = "★★★"
+symbols = ["RegisterMenuScreensEvent"]
+code = '''
+@SubscribeEvent  // MOD bus
+public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+    event.register(MY_MENU.get(), MyScreen::new);
+}
+'''
+
+[[row]]
+id = "container.register.fabric"
+subsystem = "container"
+member = "register the screen"
+loader = "fabric"
+since = "1.20.1"
+until = "26.4"
+value = "call `MenuScreens.register(...)` directly in `ClientModInitializer#onInitializeClient`; legal through Fabric API's transitive access widener, which also opens the `MenuType` constructor (no registry helper needed)"
+conf = "★★★"
+code = '''
+@Override public void onInitializeClient() { MenuScreens.register(ModMenus.MY_MENU, MyScreen::new); }
+'''
+
+[[row]]
+id = "container.register.fabric.aw"
+subsystem = "container"
+member = "transitive access widener"
+loader = "fabric"
+since = "1.20.1"
+until = "26.4"
+value = "`fabric-transitive-access-wideners-v1.classtweaker` opens `MenuType$MenuSupplier`, the `MenuType` constructor, `MenuScreens$ScreenConstructor` and `MenuScreens.register`"
+conf = "★★★"
+lang = "text"
+code = '''
+transitive-accessible class  net/minecraft/world/inventory/MenuType$MenuSupplier
+transitive-accessible method net/minecraft/world/inventory/MenuType <init> (…)V
+transitive-accessible class  net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+transitive-accessible method net/minecraft/client/gui/screens/MenuScreens register (…)V
+'''
+
+# ---------------------------------------------------------------- extra open-time data
+
+[[row]]
+id = "container.open-data.neoforge"
+subsystem = "container"
+member = "extra open-time data"
+loader = "neoforge"
+since = "1.20.5"
+until = "26.4"
+value = "`IMenuTypeExtension.create(IContainerFactory<T>)`, factory `(int containerId, Inventory inv, RegistryFriendlyByteBuf extraData) -> T`; open with `serverPlayer.openMenu(provider, buf -> { /* write */ })`"
+conf = "★★"
+symbols = ["IMenuTypeExtension", "IContainerFactory", "RegistryFriendlyByteBuf"]
+
+[[row]]
+id = "container.open-data.fabric.buf"
+subsystem = "container"
+member = "extra open-time data"
+loader = "fabric"
+since = "1.20.1"
+until = "1.20.5"
+value = "`ExtendedScreenHandlerType<T>(ExtendedFactory<T>)`, `create(int syncId, Inventory, FriendlyByteBuf)`; the provider implements `ExtendedScreenHandlerFactory.writeScreenOpeningData(ServerPlayer, FriendlyByteBuf)`"
+conf = "★★★"
+symbols = ["ExtendedScreenHandlerType", "ExtendedScreenHandlerFactory", "writeScreenOpeningData"]
+code = '''
+public class ExtendedScreenHandlerType<T extends AbstractContainerMenu> extends MenuType<T> {
+    public ExtendedScreenHandlerType(ExtendedFactory<T> factory);
+    public T create(int syncId, Inventory inv, FriendlyByteBuf buf);
+}
+public interface ExtendedScreenHandlerFactory extends MenuProvider {
+    void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf);
+}
+'''
+
+[[row]]
+id = "container.open-data.fabric.codec"
+subsystem = "container"
+member = "extra open-time data"
+loader = "fabric"
+since = "1.20.5"
+until = "26.1"
+value = "`ExtendedScreenHandlerType<T, D>(ExtendedFactory<T, D>, StreamCodec<? super RegistryFriendlyByteBuf, D>)`, `create(int, Inventory, D)`; the provider implements `ExtendedScreenHandlerFactory<D>.getScreenOpeningData(ServerPlayer)` (the same `FriendlyByteBuf` → `StreamCodec` move that hit networking at 1.20.5)"
+conf = "★★★"
+symbols = ["ExtendedScreenHandlerType", "ExtendedScreenHandlerFactory", "getScreenOpeningData", "StreamCodec", "RegistryFriendlyByteBuf"]
+code = '''
+public class ExtendedScreenHandlerType<T extends AbstractContainerMenu, D> extends MenuType<T> {
+    public ExtendedScreenHandlerType(ExtendedFactory<T, D> factory,
+                                     StreamCodec<? super RegistryFriendlyByteBuf, D> packetCodec);
+    public T create(int syncId, Inventory inv, D data);
+}
+public interface ExtendedScreenHandlerFactory<D> extends MenuProvider {
+    D getScreenOpeningData(ServerPlayer player);
+}
+'''
+
+# ---------------------------------------------------------------- canonical container screen, per range
+# Replaces the single 1.20.5–1.21.1-only snippet that was shown for every band.
+
+[[row]]
+id = "container.idiom.screen.a"
+subsystem = "container"
+member = "minimal container screen"
+since = "1.20.1"
+until = "1.20.2"
+value = "one-arg `renderBackground(g)`; plain `blit` (implies a 256×256 PNG); `new ResourceLocation(ns, path)`"
+conf = "★★"
+note = "assembled from the per-era rows"
+symbols = ["renderBg", "renderBackground"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final ResourceLocation TEXTURE =
+        new ResourceLocation("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        this.imageWidth = 176; this.imageHeight = 166;
+        this.inventoryLabelY = this.imageHeight - 94;   // MUST recompute if you changed imageHeight
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float pt) {
+        this.renderBackground(g);
+        super.render(g, mx, my, pt);
+        this.renderTooltip(g, mx, my);                   // MUST be after super.render
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.b"
+subsystem = "container"
+member = "minimal container screen"
+since = "1.20.2"
+until = "1.21"
+value = "plain `blit`; `new ResourceLocation(ns, path)`; no explicit `renderBackground` call (see the gotcha)"
+conf = "★★"
+note = "assembled from the per-era rows"
+symbols = ["renderBg"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final ResourceLocation TEXTURE =
+        new ResourceLocation("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        this.imageWidth = 176; this.imageHeight = 166;
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        this.renderTooltip(g, mx, my);
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.c"
+subsystem = "container"
+member = "minimal container screen"
+since = "1.21"
+until = "1.21.2"
+value = "plain `blit`; `ResourceLocation.fromNamespaceAndPath`"
+conf = "★★"
+note = "assembled from the per-era rows"
+symbols = ["renderBg", "ResourceLocation.fromNamespaceAndPath"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final ResourceLocation TEXTURE =
+        ResourceLocation.fromNamespaceAndPath("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        this.imageWidth = 176; this.imageHeight = 166;
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        this.renderTooltip(g, mx, my);
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.d"
+subsystem = "container"
+member = "minimal container screen"
+since = "1.21.2"
+until = "1.21.6"
+value = "`blit(RenderType::guiTextured, TEX, …, 256, 256)`: leading render-type function plus explicit PNG size"
+conf = "★★"
+note = "assembled from the per-era rows"
+symbols = ["renderBg", "ResourceLocation.fromNamespaceAndPath", "RenderType::guiTextured"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final ResourceLocation TEXTURE =
+        ResourceLocation.fromNamespaceAndPath("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        this.imageWidth = 176; this.imageHeight = 166;
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        this.renderTooltip(g, mx, my);
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(RenderType::guiTextured, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.f"
+subsystem = "container"
+member = "minimal container screen"
+since = "1.21.6"
+until = "1.21.11"
+value = "`blit(RenderPipelines.GUI_TEXTURED, TEX, …, 256, 256)`"
+conf = "★★"
+note = "assembled from the per-era rows"
+symbols = ["renderBg", "ResourceLocation.fromNamespaceAndPath", "RenderPipelines.GUI_TEXTURED"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final ResourceLocation TEXTURE =
+        ResourceLocation.fromNamespaceAndPath("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        this.imageWidth = 176; this.imageHeight = 166;
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        this.renderTooltip(g, mx, my);
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.h"
+subsystem = "container"
+member = "minimal container screen"
+since = "1.21.11"
+until = "26.1"
+value = "as 1.21.6–1.21.10, but the id type is `Identifier`"
+conf = "★★"
+note = "assembled from the per-era rows"
+symbols = ["renderBg", "Identifier.fromNamespaceAndPath", "RenderPipelines.GUI_TEXTURED"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final Identifier TEXTURE =
+        Identifier.fromNamespaceAndPath("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        this.imageWidth = 176; this.imageHeight = 166;
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        this.renderTooltip(g, mx, my);
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.i"
+subsystem = "container"
+member = "minimal container screen"
+since = "26.1"
+until = "26.4"
+value = "size through the 5-arg constructor; override `extractBackground` (no `renderBg`)"
+conf = "★★"
+note = "assembled from the per-era rows; the `super.extractBackground` call and whether `inventoryLabelY` follows the constructor height are not verified"
+symbols = ["extractBackground", "GuiGraphicsExtractor", "Identifier.fromNamespaceAndPath", "RenderPipelines.GUI_TEXTURED"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final Identifier TEXTURE =
+        Identifier.fromNamespaceAndPath("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title, 176, 166);              // imageWidth/imageHeight are final
+    }
+
+    @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
+        super.extractBackground(g, mx, my, pt);
+        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    }
+}
+'''
+
+[[row]]
+id = "container.idiom.screen.l"
+subsystem = "container"
+member = "minimal container screen"
+since = "26.4"
+value = "parameterless `extractBackground`; `GuiPipeline.TEXTURED`"
+conf = "★"
+note = "assembled from 26.4-snapshot-8 rows; subject to change"
+symbols = ["extractBackground", "GuiGraphicsExtractor", "Identifier.fromNamespaceAndPath", "GuiPipeline.TEXTURED"]
+code = '''
+public class MyScreen extends AbstractContainerScreen<MyMenu> {
+    private static final Identifier TEXTURE =
+        Identifier.fromNamespaceAndPath("examplemod", "textures/gui/container/my.png");
+
+    public MyScreen(MyMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title, 176, 166);
+    }
+
+    @Override public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        g.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+    }
+}
+'''
+
+# ---------------------------------------------------------------- gotchas
+
+[[row]]
+id = "container.gotcha.renderbackground-twice"
+subsystem = "container"
+member = "explicit renderBackground in render()"
+kind = "gotcha"
+since = "1.20.2"
+until = "26.1"
+value = "the old reference snippet called `renderBackground(g, mx, my, pt)` before `super.render(...)`. From 1.20.2 vanilla `Screen#render` is believed to draw the background itself, so a second call draws it twice (with blur from 1.20.5). The idioms above omit the call; check your version's `AbstractContainerScreen#render` before adding it back"
+conf = "★"
+
+[[row]]
+id = "container.gotcha.keyboard-contract"
+subsystem = "container"
+member = "vanilla keyboard contract to match"
+kind = "gotcha"
+since = "26.4"
+value = "Tab between slot groups, arrows within a group, Enter/Space = left-click, Ctrl+ = right-click, Shift+ = shift-click, double press within 250 ms = collect, arrow while holding = spread; hotbar/drop keys act on the focused slot (snapshot-7 notes)"
+conf = "★★★"
+
+[[row]]
+id = "container.gotcha.real-slots"
+subsystem = "container"
+member = "navigation and narration are inherited only by real slots"
+kind = "gotcha"
+since = "26.4"
+value = "a custom container screen gets keyboard navigation and narration **only if** its slots are real `Slot`s with a meaningful `Section` and every other control is a real focusable `AbstractWidget`; hand-drawn slots and click-region hit-testing are invisible to keyboard and narrator. Per the draft NeoForge primer (★★), a screen that doesn't change its slot set needs no further changes"
+conf = "★★★"
+
+[[row]]
+id = "container.fabric.slotgroups-fix"
+subsystem = "container"
+member = "Fabric slot click/drag with slot groups"
+loader = "fabric"
+kind = "change"
+since = "26.4"
+value = "Fabric API `0.165.4+26.4` fixed its own slot click/drag handling for slot groups"
+conf = "★★★"
+
+# ---------------------------------------------------------------- could not verify
+
+[[row]]
+id = "container.unverified.open-data.forge-early"
+subsystem = "container"
+member = "extra open-time data on Forge 1.20.1 / NeoForge 1.20.2–1.20.4"
+loader = "neoforge"
+kind = "unverified"
+since = "1.20.1"
+until = "1.20.5"
+value = "the reference states the `IMenuTypeExtension`/`IContainerFactory` pattern for \"NeoForge / Forge\" with a `RegistryFriendlyByteBuf`, which only exists from 1.20.5; the pre-1.20.5 class names and buffer type were not recorded"
+conf = "★"
+
+[[row]]
+id = "container.unverified.fabric-open-data-26"
+subsystem = "container"
+member = "Fabric ExtendedScreenHandlerType on 26.x"
+loader = "fabric"
+kind = "unverified"
+since = "26.1"
+value = "Fabric API moved to Mojang names at 26.1; whether `ExtendedScreenHandlerType` / `ExtendedScreenHandlerFactory` kept these names was not checked"
+conf = "★"
+
+[[row]]
+id = "container.unverified.loader-hooks-26.4"
+subsystem = "container"
+member = "screen registration through loaders on 26.4"
+kind = "unverified"
+since = "26.4"
+value = "NeoForge has no 26.4 build, so whether `RegisterMenuScreensEvent` survives or becomes a registry event is unknown; Fabric's transitive access-widener entry for `MenuScreens.register` was not checked against the 26.4 branch; the 26.4 primer is a draft PR"
+conf = "★"
+
+[[row]]
+id = "container.unverified.slotwidget-semantics"
+subsystem = "container"
+member = "SlotWidget behaviour"
+kind = "unverified"
+since = "26.4"
+value = "not read from bytecode: `SlotWidget` hit-box vs the old slot hover area, `updateSlotWidgets()` call timing, exact keyboard-mode carried-item rendering"
+conf = "★"

@@ -1,0 +1,95 @@
+# UI era cards. One card per expert band, except band A, which splits at the 1.20.2 sprite-atlas break.
+# `since` is inclusive; a card runs until the next card's `since`. Order matters.
+# File name = references/eras/<file>.md. Band letters match minecraft-mod-expert.
+
+[[era]]
+file = "1.20.1"
+since = "1.20.1"
+bands = "A"
+title = "1.20.1 — legacy sheets"
+summary = "`GuiGraphics` exists (1.20), but there is no GUI sprite atlas: widgets draw from sheet textures (`widgets.png`) with u/v math. One-arg `renderBackground`, 3-arg `mouseScrolled`, `EditBox#tick()`. Loaders: Fabric, and MinecraftForge (LexForge) 47.x; NeoForge has no line of its own here (see the loader section)."
+
+[[era]]
+file = "1.20.2-1.20.4"
+since = "1.20.2"
+bands = "A (tail)"
+title = "1.20.2–1.20.4 — sprite atlas"
+summary = "The GUI sprite atlas and nine-slice `.mcmeta` arrive (`blitSprite`, `WidgetSprites`). `renderBackground` and `mouseScrolled` gain parameters; `EditBox#tick()` is gone. NeoForge's own line starts at 1.20.2."
+
+[[era]]
+file = "1.20.5-1.20.6"
+since = "1.20.5"
+bands = "B"
+title = "1.20.5–1.20.6 — UI refresh"
+summary = "Menu blur and `MENU_BACKGROUND`; `AbstractWidget#render` becomes final (override `renderWidget`); `setTooltipDelay(Duration)`. NeoForge switches to `neoforge.mods.toml` and `RegisterGuiLayersEvent`."
+
+[[era]]
+file = "1.21-1.21.1"
+since = "1.21"
+bands = "C"
+title = "1.21–1.21.1 — UI refresh (stable)"
+summary = "Same GUI API as 1.20.5–1.20.6. `ResourceLocation.fromNamespaceAndPath` replaces the public constructor; NeoForge 21.0 adds the built-in `ConfigurationScreen`. The last era where a plain `blit(TEX, …)` implies a 256×256 texture."
+
+[[era]]
+file = "1.21.2-1.21.3"
+since = "1.21.2"
+bands = "D"
+title = "1.21.2–1.21.3 — RenderType blits"
+summary = "Every blit takes a leading `Function<ResourceLocation, RenderType>` plus the explicit PNG size; `setColor` is removed; `ToastComponent` becomes `ToastManager`; `addStandardInventorySlots` appears; nine-slice gains `stretch_inner`."
+
+[[era]]
+file = "1.21.4-1.21.5"
+since = "1.21.4"
+bands = "E"
+title = "1.21.4–1.21.5 — item models, GPU abstraction underneath"
+summary = "Blits are still RenderType-based. 1.21.4 reworks item models and scroll widgets (`AbstractScrollArea`); 1.21.5 lands `GpuDevice`/`RenderPass`/`RenderPipeline` underneath the GUI, which a pure-GUI mod barely notices."
+
+[[era]]
+file = "1.21.6-1.21.8"
+since = "1.21.6"
+bands = "F"
+title = "1.21.6–1.21.8 — deferred GUI render state"
+summary = "The behavioural break: GUI calls now submit render state that is drawn later, so call order no longer decides layering. Blits take a `RenderPipeline`; `pose()` is a `Matrix3x2fStack` (no Z); `drawString` needs an alpha channel; Picture-in-Picture replaces mid-screen tesselation. Method names are unchanged."
+
+[[era]]
+file = "1.21.9-1.21.10"
+since = "1.21.9"
+bands = "G"
+title = "1.21.9–1.21.10 — input event objects"
+summary = "Input methods take event objects (`MouseButtonEvent`, `KeyEvent`, `CharacterEvent`); `KeyMapping.Category` becomes a registered record; `Window#getWindow()` becomes `handle()`."
+
+[[era]]
+file = "1.21.11"
+since = "1.21.11"
+bands = "H"
+title = "1.21.11 — last obfuscated"
+summary = "`ResourceLocation` becomes `Identifier`; `init(int,int)`/`resize(int,int)`; `minecraft`/`font` final; `AbstractButton#renderWidget` final (use `renderContents`). The last version before the 26.1 rename."
+
+[[era]]
+file = "26.1"
+since = "26.1"
+bands = "I"
+title = "26.1 — extract rename (unobfuscated)"
+summary = "The nominal break: `render*` becomes `extract*` and `GuiGraphics` becomes `GuiGraphicsExtractor` on top of the same deferred architecture; `renderBg` is deleted. Fabric API moves to Mojang names."
+
+[[era]]
+file = "26.2"
+since = "26.2"
+bands = "J"
+title = "26.2 — Vulkan backend"
+summary = "Same GUI API as 26.1 plus the Vulkan backend: `MultiBufferSource` and `Font#draw` are deleted, `Gui`/`Hud` split. Any direct GL is now dead for Vulkan users."
+
+[[era]]
+file = "26.3"
+since = "26.3"
+bands = "K"
+title = "26.3 — SDL3 input"
+summary = "The input break: GLFW is replaced by SDL3, so raw key, modifier and mouse ints change silently. Text widgets must call `onTextInputFocusChange` and override `capturesInput()`. Visual metrics are unchanged. NeoForge config types become `LOCAL`/`SYNCED`."
+
+[[era]]
+file = "26.4-preview"
+since = "26.4"
+bands = "L (preview, not a band)"
+preview = true
+title = "26.4 snapshot preview — GuiPipeline and SlotWidget"
+summary = "Snapshot material (26.4-snapshot-8), subject to change. `extract*` methods lose mouse/partialTick (read them from the extractor) and gain `Updatable.update(DeltaTracker)`; blits take `GuiPipeline`; `addRenderableOnly` is removed; containers move to `SlotWidget` + `Slot.Section`; Vulkan is the default backend. No NeoForge build exists."

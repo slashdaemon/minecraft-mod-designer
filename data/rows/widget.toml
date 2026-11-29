@@ -1,0 +1,899 @@
+# Widgets (screen-widget-api §2–§3, §10). Source: javap over the official client jars unless marked.
+# Version-neutral catalogue and metrics live in references/topics/widgets-and-layout.md.
+
+# ---- Renderable / Updatable ----
+[[row]]
+id = "widget.renderable.render"
+subsystem = "widget"
+member = "`Renderable` method"
+since = "1.20.1"
+until = "26.1"
+value = "`void render(GuiGraphics, int mouseX, int mouseY, float partialTick)`"
+conf = "★★★"
+symbols = ["GuiGraphics"]
+
+[[row]]
+id = "widget.renderable.extract4"
+subsystem = "widget"
+member = "`Renderable` method"
+since = "26.1"
+until = "26.4"
+value = "`void extractRenderState(GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["GuiGraphicsExtractor", "extractRenderState"]
+
+[[row]]
+id = "widget.renderable.extract1"
+subsystem = "widget"
+member = "`Renderable` method"
+since = "26.4"
+value = "`void extractRenderState(GuiGraphicsExtractor)`; mouse/partialTick via `g.mouseX()/mouseY()/partialTicks()`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["GuiGraphicsExtractor", "extractRenderState"]
+
+[[row]]
+id = "widget.updatable"
+subsystem = "widget"
+member = "`Updatable` interface"
+since = "26.4"
+before = "none"
+value = "new `public interface Updatable { void update(DeltaTracker); }`: time and hover logic go here, not in extract"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["Updatable", "DeltaTracker"]
+
+# ---- AbstractWidget render contract ----
+[[row]]
+id = "widget.aw.render.overridable"
+subsystem = "widget"
+member = "`AbstractWidget#render`"
+since = "1.20.1"
+until = "1.20.5"
+value = "overridable; most widgets override `renderWidget`, but overriding `render` works"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.render.final"
+subsystem = "widget"
+member = "`AbstractWidget#render`"
+since = "1.20.5"
+until = "26.1"
+value = "**`final`**: override `renderWidget` instead"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.render.extract4"
+subsystem = "widget"
+member = "`AbstractWidget#render`"
+since = "26.1"
+until = "26.4"
+value = "`final extractRenderState(GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["extractRenderState"]
+
+[[row]]
+id = "widget.aw.render.extract1"
+subsystem = "widget"
+member = "`AbstractWidget#render`"
+since = "26.4"
+value = "`final extractRenderState(GuiGraphicsExtractor)`; mouse/partialTick parameters dropped"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractRenderState"]
+
+[[row]]
+id = "widget.aw.renderwidget"
+subsystem = "widget"
+member = "abstract draw hook"
+since = "1.20.1"
+until = "26.1"
+value = "`protected abstract void renderWidget(GuiGraphics, int mouseX, int mouseY, float partialTick)`"
+conf = "★★★"
+symbols = ["renderWidget"]
+
+[[row]]
+id = "widget.aw.extractwidget4"
+subsystem = "widget"
+member = "abstract draw hook"
+since = "26.1"
+until = "26.4"
+value = "`protected abstract void extractWidgetRenderState(GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["extractWidgetRenderState"]
+
+[[row]]
+id = "widget.aw.extractwidget1"
+subsystem = "widget"
+member = "abstract draw hook"
+since = "26.4"
+value = "`protected abstract void extractWidgetRenderState(GuiGraphicsExtractor)`; also `extractTooltipForNextRenderPass(g)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractWidgetRenderState", "extractTooltipForNextRenderPass"]
+
+[[row]]
+id = "widget.aw.code.1-20-5"
+subsystem = "widget"
+member = "custom widget skeleton"
+since = "1.20.5"
+until = "1.21.9"
+note = "override `renderWidget`, never `render`"
+code = """
+public class MyWidget extends AbstractWidget {
+    public MyWidget(int x, int y, int w, int h, Component msg) { super(x, y, w, h, msg); }
+
+    @Override
+    protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // draw from getX()/getY()/getWidth()/getHeight(); use isHoveredOrFocused() for the highlight
+    }
+
+    @Override
+    protected void updateWidgetNarration(NarrationElementOutput out) {
+        this.defaultButtonNarrationText(out);
+    }
+}"""
+conf = "★★★"
+symbols = ["renderWidget", "isHoveredOrFocused"]
+
+# ---- AbstractWidget members ----
+[[row]]
+id = "widget.aw.tooltip-delay.int"
+subsystem = "widget"
+member = "tooltip delay"
+since = "1.20.1"
+until = "1.20.5"
+value = "`setTooltipDelay(int)`"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.tooltip-delay.duration"
+subsystem = "widget"
+member = "tooltip delay"
+since = "1.20.5"
+value = "`setTooltipDelay(java.time.Duration)`; tooltip state lives in `private final WidgetTooltipHolder tooltip`"
+conf = "★★★"
+symbols = ["WidgetTooltipHolder"]
+
+[[row]]
+id = "widget.aw.sheet-fields"
+subsystem = "widget"
+member = "`WIDGETS_LOCATION` / `ACCESSIBILITY_TEXTURE`"
+since = "1.20.1"
+until = "1.20.5"
+value = "present: sheet-texture ids on `AbstractWidget`"
+conf = "★★"
+note = "removal recorded at 1.20.5 from a 1.20.1 vs 1.20.5 jar diff; may have gone with the 1.20.2 atlas"
+symbols = ["WIDGETS_LOCATION", "ACCESSIBILITY_TEXTURE"]
+
+[[row]]
+id = "widget.aw.sheet-fields.removed"
+subsystem = "widget"
+member = "`WIDGETS_LOCATION` / `ACCESSIBILITY_TEXTURE`"
+since = "1.20.5"
+value = "removed; widgets draw from the GUI sprite atlas via `WidgetSprites`"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.geometry-helpers"
+subsystem = "widget"
+member = "geometry helpers"
+since = "1.20.5"
+before = "none"
+value = "`setHeight`, `getRight`, `getBottom`, `setSize(int,int)`, `setRectangle(int,int,int,int)`"
+conf = "★★★"
+symbols = ["getRight", "getBottom", "setRectangle"]
+
+[[row]]
+id = "widget.aw.scrolling-string"
+subsystem = "widget"
+member = "scrolling string"
+since = "1.20.5"
+until = "26.1"
+before = "none"
+value = "`static renderScrollingString(GuiGraphics, Font, Component, …)`"
+conf = "★★★"
+symbols = ["renderScrollingString"]
+
+[[row]]
+id = "widget.aw.scrolling-string.26"
+subsystem = "widget"
+member = "scrolling string"
+since = "26.1"
+kind = "unverified"
+value = "The 26.x name of `renderScrollingString` after the `extract*` rename was not recorded."
+conf = "★"
+
+[[row]]
+id = "widget.aw.message.private"
+subsystem = "widget"
+member = "`message` field"
+since = "1.20.1"
+until = "26.2"
+value = "`private Component message` (use `getMessage/setMessage`)"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.message.protected"
+subsystem = "widget"
+member = "`message` field"
+since = "26.2"
+value = "`protected Component message`"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.26-1-extras"
+subsystem = "widget"
+member = "`AbstractWidget` 26.1 additions"
+since = "26.1"
+kind = "change"
+value = "`onClick(MouseButtonEvent, boolean)`; `+ getAlpha()`, `static playButtonClickSound(SoundManager)`, `handleCursor(…)`"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.visible.public"
+subsystem = "widget"
+member = "visibility"
+since = "1.20.1"
+until = "26.4"
+value = "`public boolean visible` field (`EditBox` also has `isVisible/setVisible`)"
+conf = "★★★"
+
+[[row]]
+id = "widget.aw.visible.protected"
+subsystem = "widget"
+member = "visibility"
+since = "26.4"
+value = "`visible` is **`protected`**; use `isVisible()`/`setVisible(boolean)`, moved up from `EditBox`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["setVisible"]
+
+[[row]]
+id = "widget.aw.highlight.hovered-or-focused"
+subsystem = "widget"
+member = "highlight query"
+since = "1.20.1"
+until = "26.4"
+value = "`isHoveredOrFocused()`: a focused, un-hovered widget draws highlighted"
+conf = "★★★"
+symbols = ["isHoveredOrFocused"]
+
+[[row]]
+id = "widget.aw.highlight.highlighted"
+subsystem = "widget"
+member = "highlight query"
+since = "26.4"
+silent = true
+value = "`isHighlighted()` = `lastInput.isMouse() ? isHovered() : lastInput.isKeyboard() ? isFocused() : false`: the highlight follows the **last input type**, not hover-or-focus. Cursor hides in keyboard mode (`InputType.KEYBOARD_SELECTION`) and returns after the mouse moves `MouseHandler.MOUSE_INPUT_SWITCH_DISTANCE = 7.0` px. Also `+ onStopHovering()`, `updateTooltipNarration(NarrationElementOutput)`, `areCoordinatesInRectangle(double,double)`; hovered list entries get a grey outline"
+conf = "★★★"
+note = "26.4-snapshot-8; route custom highlight drawing through the per-band adapter"
+symbols = ["isHighlighted", "onStopHovering", "KEYBOARD_SELECTION"]
+
+# ---- AbstractButton ----
+[[row]]
+id = "widget.button.renderwidget.open"
+subsystem = "widget"
+member = "`AbstractButton` draw hook"
+since = "1.20.1"
+until = "1.21.11"
+value = "override `renderWidget` (not final on `AbstractButton`)"
+conf = "★★★"
+symbols = ["renderWidget"]
+
+[[row]]
+id = "widget.button.rendercontents"
+subsystem = "widget"
+member = "`AbstractButton` draw hook"
+since = "1.21.11"
+until = "26.1"
+value = "`renderWidget` is **final**; override `renderContents` and call `renderDefaultSprite`. `AbstractButton`/`AbstractSliderButton` extend `AbstractWidget$WithInactiveMessage`"
+conf = "★★★"
+symbols = ["renderContents", "renderDefaultSprite", "WithInactiveMessage"]
+
+[[row]]
+id = "widget.button.extractcontents4"
+subsystem = "widget"
+member = "`AbstractButton` draw hook"
+since = "26.1"
+until = "26.4"
+value = "`extractContents(GuiGraphicsExtractor, int, int, float)` (inferred from the 26.4 change dropping its mouse/partialTick)"
+conf = "★"
+symbols = ["extractContents"]
+
+[[row]]
+id = "widget.button.extractcontents1"
+subsystem = "widget"
+member = "`AbstractButton` draw hook"
+since = "26.4"
+value = "`extractContents(GuiGraphicsExtractor)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractContents"]
+
+[[row]]
+id = "widget.button.sprites"
+subsystem = "widget"
+member = "`AbstractButton` sprites"
+since = "1.20.2"
+before = "drawn from the `widgets.png` sheet with u/v math"
+value = "`widget/button`, `widget/button_disabled`, `widget/button_highlighted`"
+conf = "★★"
+
+[[row]]
+id = "widget.button.constants.1-20-5"
+subsystem = "widget"
+member = "`Button` constants"
+since = "1.20.5"
+before = "`SMALL_WIDTH=120`, `DEFAULT_WIDTH=150`, `DEFAULT_HEIGHT=20`"
+value = "adds `BIG_WIDTH=200`, `DEFAULT_SPACING=8` (to `SMALL_WIDTH=120`, `DEFAULT_WIDTH=150`, `DEFAULT_HEIGHT=20`)"
+conf = "★★★"
+symbols = ["BIG_WIDTH", "DEFAULT_SPACING"]
+
+[[row]]
+id = "widget.button.builder.generic"
+subsystem = "widget"
+member = "`Button.Builder`"
+since = "26.4"
+value = "generic `Button.Builder<B extends Builder<B>>` with protected fields and `+ tooltip(Component)`; `Button.builder(..)` returns `Builder<?>`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "widget.loadingbutton"
+subsystem = "widget"
+member = "`LoadingButton`"
+since = "26.4"
+before = "none"
+value = "extends `Button`; owns the loading animation (sprite `widget/loading`, 5×6 strip, frames 5×2, frametime 6); `setLoading(boolean[, Tooltip])`, `builder(..)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["LoadingButton"]
+
+# ---- Checkbox ----
+[[row]]
+id = "widget.checkbox.text-color"
+subsystem = "widget"
+member = "`Checkbox` constants"
+since = "1.20.1"
+until = "1.20.2"
+value = "`TEXT_COLOR=0xE0E0E0`; draws from a sheet texture"
+conf = "★★★"
+
+[[row]]
+id = "widget.checkbox.sprites"
+subsystem = "widget"
+member = "`Checkbox` constants"
+since = "1.20.2"
+until = "1.20.3"
+value = "the four `CHECKBOX_*_SPRITE` fields"
+conf = "★★★"
+
+[[row]]
+id = "widget.checkbox.spacing"
+subsystem = "widget"
+member = "`Checkbox` constants"
+since = "1.20.3"
+value = "the four `CHECKBOX_*_SPRITE` fields, `SPACING=4`, `BOX_PADDING=8`"
+conf = "★★"
+
+[[row]]
+id = "widget.checkbox.ctor"
+subsystem = "widget"
+member = "`Checkbox` construction"
+since = "1.20.1"
+until = "1.20.3"
+value = "`public Checkbox(x, y, w, h, Component, boolean selected[, boolean showLabel])`"
+conf = "★★★"
+
+[[row]]
+id = "widget.checkbox.builder"
+subsystem = "widget"
+member = "`Checkbox` construction"
+since = "1.20.3"
+until = "1.21"
+value = "ctor package-private; `static Checkbox.Builder builder(Component, Font)` (`pos`, `onValueChange`, `selected(boolean)`, `selected(OptionInstance<Boolean>)`, `tooltip`, `build()`); `static int getBoxSize(Font)`"
+conf = "★★"
+note = "attributed to 1.20.3; 1.20.3 vs 1.20.4 not pinned"
+symbols = ["Checkbox.builder"]
+
+[[row]]
+id = "widget.checkbox.builder.maxwidth"
+subsystem = "widget"
+member = "`Checkbox` construction"
+since = "1.21"
+value = "`Checkbox.builder(Component, Font)` as before, plus `maxWidth(int)`"
+conf = "★★"
+symbols = ["Checkbox.builder"]
+
+[[row]]
+id = "widget.checkbox.unverified"
+subsystem = "widget"
+member = "`Checkbox.builder` version"
+since = "1.20.3"
+until = "1.20.5"
+kind = "unverified"
+value = "`Checkbox.builder` is attributed to 1.20.3; no primer exists for 1.20.3, so 1.20.3 vs 1.20.4 is not pinned."
+conf = "★★"
+
+# ---- CycleButton ----
+[[row]]
+id = "widget.cycle.create"
+subsystem = "widget"
+member = "`CycleButton.create`"
+since = "1.20.5"
+before = "none"
+value = "`CycleButton.create(Component, OnValueChange)` at (0,0), size **150×20**"
+conf = "★★★"
+
+[[row]]
+id = "widget.cycle.initial.fluent"
+subsystem = "widget"
+member = "`CycleButton` initial value"
+since = "1.20.1"
+until = "1.21.11"
+value = "fluent `CycleButton.builder(formatter).withInitialValue(v)`"
+conf = "★★★"
+symbols = ["withInitialValue"]
+
+[[row]]
+id = "widget.cycle.initial.positional"
+subsystem = "widget"
+member = "`CycleButton` initial value"
+since = "1.21.11"
+value = "positional `CycleButton.builder(formatter, initialValue)`; `withInitialValue` removed"
+conf = "★★★"
+
+[[row]]
+id = "widget.cycle.index-bug"
+subsystem = "widget"
+member = "`CycleButton.withInitialValue` index trap"
+since = "1.20.1"
+until = "1.21.10"
+kind = "gotcha"
+silent = true
+value = "`withInitialValue` computes the start *index* immediately by `indexOf` against the still-empty value list, so the index stays 0 while the button *displays* the right value: the first click advances from item 0. Re-apply the initial value **after** `withValues(...)`: subclass `CycleButton.Builder` and override the non-final `withValues` overloads (`withValues(T...)` is final but delegates to the `Collection` overload)."
+conf = "★★★"
+
+[[row]]
+id = "widget.cycle.index-bug.1-21-10"
+subsystem = "widget"
+member = "`CycleButton.withInitialValue` index trap"
+since = "1.21.10"
+until = "1.21.11"
+kind = "unverified"
+value = "The index trap is recorded for ≤1.21.9; 1.21.10 was not checked. Assume it applies until the 1.21.11 positional builder."
+conf = "★"
+
+[[row]]
+id = "widget.cycle.abstract"
+subsystem = "widget"
+member = "`CycleButton` hierarchy"
+since = "26.4"
+value = "`extends AbstractCycleButton<Value>`; `withValues`/`withTooltip` live on `AbstractCycleButton$Builder`; `OnValueChange`/`ValueListSupplier` move to `AbstractCycleButton$…`; new icon-only `SpriteIconCycleButton`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["AbstractCycleButton", "SpriteIconCycleButton"]
+
+# ---- ImageButton / SpriteIconButton / others ----
+[[row]]
+id = "widget.imagebutton.uv"
+subsystem = "widget"
+member = "`ImageButton` construction"
+since = "1.20.1"
+until = "1.20.2"
+value = "raw u/v offsets + a `ResourceLocation` sheet texture"
+conf = "★★"
+
+[[row]]
+id = "widget.imagebutton.sprites"
+subsystem = "widget"
+member = "`ImageButton` construction"
+since = "1.20.5"
+value = "`(x, y, w, h, WidgetSprites, OnPress[, Component])`, `(x, y, WidgetSprites, OnPress, Component)`"
+conf = "★★★"
+symbols = ["WidgetSprites"]
+
+[[row]]
+id = "widget.imagebutton.unverified"
+subsystem = "widget"
+member = "`ImageButton` construction"
+since = "1.20.2"
+until = "1.20.5"
+kind = "unverified"
+value = "The source records the u/v ctors as \"pre-1.20.5\" from a 1.20.1 vs 1.20.5 diff, but `WidgetSprites` arrives with the 1.20.2 atlas; the 1.20.2–1.20.4 `ImageButton` shape was not checked."
+conf = "★"
+
+[[row]]
+id = "widget.widgetsprites"
+subsystem = "widget"
+member = "`WidgetSprites`"
+since = "1.20.2"
+before = "none (sheet textures)"
+value = "`WidgetSprites(enabled, disabled[, enabledFocused, disabledFocused])` record of sprite ids for a widget's states"
+conf = "★★"
+note = "jar inventory diff spans 1.20.1→1.20.5; the 1.20.2 placement comes from the migration notes"
+symbols = ["WidgetSprites"]
+
+[[row]]
+id = "widget.spriteiconbutton.base"
+subsystem = "widget"
+member = "`SpriteIconButton`"
+since = "1.20.2"
+until = "26.2"
+before = "none"
+value = "`sprite`, `spriteWidth`, `spriteHeight`; `static Builder builder(Component, OnPress, boolean iconOnly)` with `.width`, `.size`, `.sprite(id, w, h)`, `.narration(...)`, `.build()`; requires `Button$CreateNarration` from 1.20.5"
+conf = "★★★"
+symbols = ["SpriteIconButton"]
+
+[[row]]
+id = "widget.spriteiconbutton.offsets"
+subsystem = "widget"
+member = "`SpriteIconButton`"
+since = "26.2"
+until = "26.4"
+value = "as before, plus int XY icon offsets"
+conf = "★★★"
+symbols = ["SpriteIconButton"]
+
+[[row]]
+id = "widget.spriteiconbutton.26-4"
+subsystem = "widget"
+member = "`SpriteIconButton`"
+since = "26.4"
+value = "concrete, `extends LoadingButton`; holds a `ScaledWidgetSprites` (`(WidgetSprites, w, h)` record) and a `DisplayState` (`ICON_ONLY`, `TEXT_ONLY`, `TEXT_AND_OFFSET_ICON`, `TEXT_AND_ICON`), `ICON_MARGIN = 2`; `+ builder(Component, OnPress, DisplayState)` (the `boolean` form remains), `setDisplayState`; `$CenteredIcon`/`$TextAndIcon` removed"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["SpriteIconButton", "ScaledWidgetSprites", "DisplayState"]
+
+[[row]]
+id = "widget.plaintextbutton.ctor"
+subsystem = "widget"
+member = "`PlainTextButton` ctor"
+since = "26.4"
+before = "`(x, y, w, h, Component, OnPress, Font)`"
+value = "adds a public 8-arg ctor with `CreateNarration`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "widget.realmsbutton"
+subsystem = "widget"
+member = "`RealmsButton`"
+since = "26.3"
+before = "none"
+value = "vanilla-specific; sprites `widget/realms_button` (200×20, nine-slice border 3), `_disabled` (border 1), `_highlighted` (border 3)"
+conf = "★★★"
+symbols = ["RealmsButton"]
+
+# ---- text and input widgets ----
+[[row]]
+id = "widget.editbox.tick"
+subsystem = "widget"
+member = "`EditBox#tick()`"
+since = "1.20.1"
+until = "1.20.2"
+value = "must be called from `Screen#tick` for the cursor to blink"
+conf = "★★★"
+
+[[row]]
+id = "widget.editbox.tick.removed"
+subsystem = "widget"
+member = "`EditBox#tick()`"
+since = "1.20.2"
+value = "**removed**; cursor blink is time-based. Delete the `editBox.tick()` call when porting off 1.20.1"
+conf = "★★★"
+
+[[row]]
+id = "widget.editbox.captures-input"
+subsystem = "widget"
+member = "`EditBox` / `MultiLineEditBox` input capture"
+since = "26.3"
+before = "none"
+value = "`capturesInput()` returns `true`; vanilla `EditBox` already signals SDL text-input focus, so a *subclass* works unchanged and a hand-rolled text widget does not (see the input section of this card)"
+conf = "★★★"
+symbols = ["capturesInput"]
+
+[[row]]
+id = "widget.editbox.26-4"
+subsystem = "widget"
+member = "`EditBox` 26.4 changes"
+since = "26.4"
+kind = "change"
+value = "`isVisible`/`setVisible` move up to `AbstractWidget`; `+ setMaxWidth(int)`, `setCanChangeValue(boolean)`, `nextFocusPath(FocusNavigationEvent)`. Behaviour (s7 patch notes): **Tab** focuses *and* makes it editable; **arrow** navigation only highlights it; Enter/Space then enters edit mode. `TextFieldHelper` is removed; sign screens gain a `$SignLineEditBox` widget"
+conf = "★★★"
+
+[[row]]
+id = "widget.focusabletext"
+subsystem = "widget"
+member = "`FocusableTextWidget`"
+since = "1.20.5"
+before = "none"
+value = "`DEFAULT_PADDING=4`; `(w, Component, Font[, padding][, alwaysShowBorder, padding])`; `containWithin(int)`"
+conf = "★★★"
+symbols = ["FocusableTextWidget"]
+
+[[row]]
+id = "widget.playerskin"
+subsystem = "widget"
+member = "`PlayerSkinWidget`"
+since = "1.20.5"
+before = "none"
+value = "`(w, h, EntityModelSet, Supplier<PlayerSkin>)`; `DEFAULT_ROTATION_X=-5f`, `DEFAULT_ROTATION_Y=30f`, `ROTATION_X_LIMIT=50f`, `MODEL_HEIGHT=2.125f`, `Z_OFFSET=100f`"
+conf = "★★★"
+symbols = ["PlayerSkinWidget"]
+
+[[row]]
+id = "widget.option-createbutton"
+subsystem = "widget"
+member = "`OptionInstance#createButton(Options)`"
+since = "1.20.5"
+value = "returns the widget for an option at (0,0), 150×20 (volume sliders are `OptionInstance$OptionInstanceSliderButton` from `Options#getSoundSourceOptionInstance(SoundSource)`)"
+conf = "★★★"
+
+# ---- inventory (added / removed classes) ----
+[[row]]
+id = "widget.inventory.1-20-5"
+subsystem = "widget"
+member = "widget classes added/removed"
+since = "1.20.5"
+kind = "change"
+value = "added `AbstractContainerWidget`, `FocusableTextWidget`, `LoadingDotsWidget`, `PlayerSkinWidget`, `PopupScreen`, `WidgetTooltipHolder`; removed `AccessibilityOnboardingTextWidget`, `TextAndImageButton`, `CommonButtons` (absent in 1.20.4, present in 1.20.5; the exact snapshot is not pinned)"
+conf = "★★★"
+
+[[row]]
+id = "widget.inventory.1-20-2"
+subsystem = "widget"
+member = "widget classes added/removed"
+since = "1.20.2"
+kind = "change"
+value = "added `SpriteIconButton` and the sprite-atlas widgets (`WidgetSprites`)"
+conf = "★★"
+
+[[row]]
+id = "widget.inventory.scroll-area"
+subsystem = "widget"
+member = "scroll widgets"
+since = "1.20.1"
+until = "1.21.4"
+value = "`AbstractScrollWidget`"
+conf = "★★"
+symbols = ["AbstractScrollWidget"]
+
+[[row]]
+id = "widget.inventory.scroll-area.new"
+subsystem = "widget"
+member = "scroll widgets"
+since = "1.21.4"
+value = "`AbstractScrollArea`, `AbstractTextAreaWidget` (`AbstractScrollWidget` removed); `getBorderForArrowNavigation` appears"
+conf = "★★"
+note = "absent in the 1.21.2 jar; 1.21.3 not checked"
+symbols = ["AbstractScrollArea", "AbstractTextAreaWidget"]
+
+[[row]]
+id = "widget.inventory.itemdisplay"
+subsystem = "widget"
+member = "`ItemDisplayWidget`"
+since = "1.21.9"
+before = "none"
+value = "present (arrived after 1.21.4; exact version not pinned)"
+conf = "★★"
+symbols = ["ItemDisplayWidget"]
+
+[[row]]
+id = "widget.inventory.itemdisplay.unverified"
+subsystem = "widget"
+member = "`ItemDisplayWidget`"
+since = "1.21.5"
+until = "1.21.9"
+kind = "unverified"
+value = "`ItemDisplayWidget` arrived somewhere in 1.21.5–1.21.9; the first version is not pinned."
+conf = "★"
+
+[[row]]
+id = "widget.inventory.26"
+subsystem = "widget"
+member = "widget classes added/removed"
+since = "26.1"
+kind = "change"
+value = "by 26.2: added `FriendsButton`, `IMEPreeditOverlay`, `PlayerFaceExtractor`, `PlayerFaceWidget`, `TextCursorUtils`; removed `PlayerFaceRenderer` (recorded as a 1.21.9 → 26.2 diff; the exact version is not pinned)"
+conf = "★"
+
+[[row]]
+id = "widget.inventory.26-4"
+subsystem = "widget"
+member = "widget classes added/removed"
+since = "26.4"
+kind = "change"
+value = "added `LoadingButton`, `ScaledWidgetSprites`, `AbstractCycleButton`, `SpriteIconCycleButton`, `SlotWidget`, `SlotGroup`, `CrafterSlotWidget`, `EnchantmentOptionButton`, `IconRadioButton`, `GroupNarration`, `Updatable`, `GuiPipeline`; removed `SpriteIconButton$CenteredIcon`/`$TextAndIcon`, `TextFieldHelper` (26.4-snapshot-8)"
+conf = "★★★"
+
+# ---- lists ----
+[[row]]
+id = "widget.list.base.old"
+subsystem = "widget"
+member = "`AbstractSelectionList` ctor"
+since = "1.20.1"
+until = "1.20.5"
+value = "`(Minecraft, int width, int height, int y0, int y1, int itemHeight)`: 6 args"
+conf = "★★★"
+
+[[row]]
+id = "widget.list.base.new"
+subsystem = "widget"
+member = "`AbstractSelectionList` ctor"
+since = "1.20.5"
+value = "`(Minecraft, int width, int height, int y, int itemHeight)`: 5 args; the class `extends AbstractContainerWidget`; `SCROLLBAR_WIDTH = 6`"
+conf = "★★★"
+symbols = ["AbstractContainerWidget"]
+
+[[row]]
+id = "widget.list.items.renderlist"
+subsystem = "widget"
+member = "`AbstractSelectionList` item drawing"
+since = "1.20.1"
+until = "1.20.5"
+value = "`renderList(…)`; `setRenderBackground(boolean)`"
+conf = "★★★"
+symbols = ["renderList", "setRenderBackground"]
+
+[[row]]
+id = "widget.list.items.renderlistitems"
+subsystem = "widget"
+member = "`AbstractSelectionList` item drawing"
+since = "1.20.5"
+until = "26.1"
+value = "`renderListItems(…)`; `setRenderBackground` removed"
+conf = "★★★"
+symbols = ["renderListItems"]
+
+[[row]]
+id = "widget.list.items.26-unverified"
+subsystem = "widget"
+member = "`AbstractSelectionList` item drawing"
+since = "26.1"
+until = "26.4"
+kind = "unverified"
+value = "The 26.1–26.3 names of the list item-drawing methods after the `extract*` rename were not recorded."
+conf = "★"
+
+[[row]]
+id = "widget.list.items.extract"
+subsystem = "widget"
+member = "`AbstractSelectionList` item drawing"
+since = "26.4"
+value = "`extractListItems(g)`, `extractItem(g, E)`; `AbstractScrollArea#extractScrollbar(g)`; the list `implements Updatable`. Non-left clicks no longer select; hovered entries get a grey outline"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractListItems", "extractScrollbar"]
+
+[[row]]
+id = "widget.list.1-20-5-api"
+subsystem = "widget"
+member = "`AbstractSelectionList` sizing API"
+since = "1.20.5"
+before = "none"
+value = "`updateSize(int width, HeaderAndFooterLayout)`, `updateSizeAndPosition(int w, int h, int y)`, `getDefaultScrollbarPosition()`, `getListOutlinePadding`, `getRealRowLeft/Right`; `getMouseOver` returns `Optional<GuiEventListener>`"
+conf = "★★★"
+symbols = ["updateSizeAndPosition", "getDefaultScrollbarPosition"]
+
+[[row]]
+id = "widget.list.row-height.item"
+subsystem = "widget"
+member = "list row height"
+since = "1.20.1"
+until = "1.21.9"
+value = "`protected final int itemHeight`"
+conf = "★★★"
+
+[[row]]
+id = "widget.list.row-height.default"
+subsystem = "widget"
+member = "list row height"
+since = "1.21.9"
+value = "`defaultEntryHeight` (no header height)"
+conf = "★★★"
+symbols = ["defaultEntryHeight"]
+
+[[row]]
+id = "widget.list.entry.render"
+subsystem = "widget"
+member = "list `Entry` draw method"
+since = "1.20.1"
+until = "1.21.9"
+value = "`render(GuiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick)` + optional `renderBack(…)` with the same parameters"
+conf = "★★★"
+
+[[row]]
+id = "widget.list.entry.rendercontent"
+subsystem = "widget"
+member = "list `Entry` draw method"
+since = "1.21.9"
+until = "26.1"
+value = "`renderContent(…)` replaces `render`/`renderBack`; `$Entry implements LayoutElement`"
+conf = "★★★"
+symbols = ["renderContent"]
+
+[[row]]
+id = "widget.list.entry.extract5"
+subsystem = "widget"
+member = "list `Entry` draw method"
+since = "26.1"
+until = "26.4"
+value = "`extractContent(GuiGraphicsExtractor, int mouseX, int mouseY, boolean hovered, float a)`"
+conf = "★★"
+note = "26.1 form inferred from the 26.4 change"
+symbols = ["extractContent"]
+
+[[row]]
+id = "widget.list.entry.extract2"
+subsystem = "widget"
+member = "list `Entry` draw method"
+since = "26.4"
+value = "`extractContent(GuiGraphicsExtractor, boolean hovered)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractContent"]
+
+[[row]]
+id = "widget.list.object-entry-click"
+subsystem = "widget"
+member = "`ObjectSelectionList.Entry#mouseClicked`"
+since = "1.20.5"
+value = "returns `true` by default"
+conf = "★★★"
+
+[[row]]
+id = "widget.list.optionslist.ctor.old"
+subsystem = "widget"
+member = "`OptionsList` ctor"
+since = "1.20.1"
+until = "1.20.5"
+value = "the pre-1.20.5 multi-int list ctor (`Minecraft`, sizes and positions)"
+conf = "★★"
+
+[[row]]
+id = "widget.list.optionslist.ctor.new"
+subsystem = "widget"
+member = "`OptionsList` ctor"
+since = "1.20.5"
+value = "`(Minecraft, int width, OptionsSubScreen)`"
+conf = "★★★"
+
+# ---- tabs ----
+[[row]]
+id = "widget.tab.title.interface"
+subsystem = "widget"
+member = "tab title"
+since = "1.20.1"
+until = "26.4"
+value = "`Tab.getTabTitle()`; `GridLayoutTab(Component title)`"
+conf = "★★★"
+symbols = ["getTabTitle"]
+
+[[row]]
+id = "widget.tab.title.button"
+subsystem = "widget"
+member = "tab title"
+since = "26.4"
+value = "`Tab.getTabTitle()` **removed**; `TabButton` / `MenuTabBar$MenuTabButton` ctors take a `Component` title; `GridLayoutTab()` and `LoadingTab(Font, Component)` lose the title arg; `MenuTabBar$Builder.addTab(Component, Tab)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "widget.tab.navbar.26-3"
+subsystem = "widget"
+member = "`TabNavigationBar` superclass"
+since = "26.3"
+before = "`extends AbstractContainerEventHandler implements Renderable, NarratableEntry`"
+value = "declared as plain `extends AbstractContainerWidget` (interfaces inherited, not re-declared); source-compatible"
+conf = "★★★"
+
+[[row]]
+id = "widget.tab.navbar.keypressed"
+subsystem = "widget"
+member = "`TabNavigationBar#keyPressed`"
+since = "1.21.9"
+kind = "unverified"
+value = "`TabNavigationBar.keyPressed(int keyCode)` (Ctrl+Tab cycling) is recorded from ≤1.21.6 jars; its shape after the 1.21.9 `KeyEvent` change was not recorded."
+conf = "★"

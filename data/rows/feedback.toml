@@ -1,0 +1,563 @@
+# Tooltips, toasts, narration (screen-widget-api §7–§9, §10 rows, §12 items 6, 7).
+# Source: javap / bytecode over the official client jars; Fabric API sources where marked.
+
+# ================================================================ NARRATION
+
+[[row]]
+id = "narration.tooltip-merge.none"
+subsystem = "narration"
+member = "tooltip text in widget narration"
+since = "1.20.1"
+until = "1.20.5"
+value = "not merged automatically: put the tooltip's text into `updateWidgetNarration` yourself if it matters"
+conf = "★★"
+
+[[row]]
+id = "narration.tooltip-merge.auto"
+subsystem = "narration"
+member = "tooltip text in widget narration"
+since = "1.20.5"
+value = "merged automatically: `AbstractWidget#updateNarration` (final) calls `updateWidgetNarration(out)` then `tooltip.updateNarration(out)`"
+conf = "★★★"
+
+[[row]]
+id = "narration.trigger"
+subsystem = "narration"
+member = "NarrationTrigger"
+since = "26.3"
+value = "new enum `NarrationTrigger { MOUSE, KEYBOARD, SYSTEM }`; `NarrationElementOutput` gains `abstract NarrationTrigger narrationTrigger()` (matters only if you *implement* the output); `ScreenNarrationCollector.update(Consumer, NarrationTrigger)`; `Screen.updateNarratorStatus(boolean, NarrationTrigger)`, `+ scheduleNarration()`"
+conf = "★★★"
+symbols = ["NarrationTrigger", "narrationTrigger", "scheduleNarration"]
+
+[[row]]
+id = "narration.group.s8"
+subsystem = "narration"
+member = "group and list narration"
+since = "26.4"
+value = "`GroupNarration` (`LIST`, `list(key)`, `list(key, usageKey, ScreenAxis)`, `grid(cols, key)`, `position(i, n)`, `usage(n)`; key `narrator.position.list` → \"3 out of 9\"); `NarratableEntry$NarrationPriority.of(focused, hovered)`; `AbstractContainerWidget.getNarratedChild(NarrationTrigger, T, T)`; `AbstractWidget.updateTooltipNarration(out)`; slot narration via `Slot.getNarrationName()` (override to name special slots)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["GroupNarration", "getNarratedChild", "updateTooltipNarration", "getNarrationName"]
+
+# ================================================================ TOOLTIPS
+
+[[row]]
+id = "tooltip.delay.ticks"
+subsystem = "tooltip"
+member = "setTooltipDelay"
+since = "1.20.1"
+until = "1.20.5"
+value = "`setTooltipDelay(int ticks)`"
+conf = "★★★"
+
+[[row]]
+id = "tooltip.delay.duration"
+subsystem = "tooltip"
+member = "setTooltipDelay"
+since = "1.20.5"
+value = "`setTooltipDelay(java.time.Duration)`, e.g. `Duration.ofMillis(700)`"
+conf = "★★★"
+
+[[row]]
+id = "tooltip.holder"
+subsystem = "tooltip"
+member = "WidgetTooltipHolder"
+since = "1.20.5"
+value = "widget tooltip machinery lives in `WidgetTooltipHolder` (`setDelay`, `set`, `get`, `refreshTooltipForNextRenderPass`, `createTooltipPositioner`, `updateNarration`)"
+conf = "★★★"
+symbols = ["WidgetTooltipHolder"]
+
+[[row]]
+id = "tooltip.graphics.render"
+subsystem = "tooltip"
+member = "draw-call tooltip API"
+since = "1.20.1"
+until = "1.21.2"
+value = "`GuiGraphics#renderTooltip(Font, ItemStack | Component | List, …)`, `renderComponentTooltip(…)`; drawn immediately, so call after `super.render`"
+conf = "★★★"
+symbols = ["renderComponentTooltip"]
+
+[[row]]
+id = "tooltip.graphics.render-sprite"
+subsystem = "tooltip"
+member = "draw-call tooltip API"
+since = "1.21.2"
+until = "1.21.6"
+value = "every `renderTooltip` / `renderComponentTooltip` variant gains a trailing `ResourceLocation` background-sprite parameter"
+conf = "★★★"
+symbols = ["renderComponentTooltip"]
+
+[[row]]
+id = "tooltip.graphics.next-frame"
+subsystem = "tooltip"
+member = "draw-call tooltip API"
+since = "1.21.6"
+until = "1.21.11"
+value = "deferred: `GuiGraphics#setTooltipForNextFrame(…)` (11 overloads) lands on a new stratum; immediate `renderTooltip(Font, List<ClientTooltipComponent>, int, int, ClientTooltipPositioner, ResourceLocation)` retained"
+conf = "★★★"
+symbols = ["setTooltipForNextFrame"]
+
+[[row]]
+id = "tooltip.graphics.next-frame.identifier"
+subsystem = "tooltip"
+member = "draw-call tooltip API"
+since = "1.21.11"
+until = "26.1"
+value = "as 1.21.6–1.21.10; the sprite id type is `Identifier`"
+conf = "★★"
+note = "follows the 1.21.11 `ResourceLocation` → `Identifier` rename"
+symbols = ["setTooltipForNextFrame"]
+
+[[row]]
+id = "tooltip.graphics.extractor"
+subsystem = "tooltip"
+member = "draw-call tooltip API"
+since = "26.1"
+until = "26.3"
+value = "on `GuiGraphicsExtractor`: `setTooltipForNextFrame(…)`; immediate `renderTooltip` → `tooltip(Font, List<ClientTooltipComponent>, int, int, ClientTooltipPositioner, Identifier)`"
+conf = "★★★"
+symbols = ["setTooltipForNextFrame", "GuiGraphicsExtractor"]
+
+[[row]]
+id = "tooltip.graphics.extra-space"
+subsystem = "tooltip"
+member = "draw-call tooltip API"
+since = "26.3"
+value = "`tooltip(Font, List<ClientTooltipComponent>, int, int, ClientTooltipPositioner, Identifier, boolean extraSpaceAfterFirstLine)`; new overload `setTooltipForNextFrame(Font, List<Component>, Optional<TooltipComponent>, int, int, Identifier, boolean extraSpaceAfterFirstLine)`"
+conf = "★★★"
+symbols = ["setTooltipForNextFrame", "GuiGraphicsExtractor", "extraSpaceAfterFirstLine"]
+code = '''
+g.setTooltipForNextFrame(font, lines, Optional.empty(), mx, my, null, true);   // true = item-style 2 px title gap
+'''
+
+[[row]]
+id = "tooltip.screen-next-pass"
+subsystem = "tooltip"
+member = "Screen#setTooltipForNextRenderPass*"
+since = "1.20.1"
+until = "1.21.6"
+value = "present on `Screen`"
+conf = "★★"
+note = "removal at 1.21.6 is ★★★; presence before is inferred"
+symbols = ["setTooltipForNextRenderPass"]
+
+[[row]]
+id = "tooltip.screen-next-pass.removed"
+subsystem = "tooltip"
+member = "Screen#setTooltipForNextRenderPass*"
+kind = "change"
+since = "1.21.6"
+value = "**removed** → `GuiGraphics#setTooltipForNextFrame(…)`"
+conf = "★★★"
+
+[[row]]
+id = "tooltip.deferred-flush"
+subsystem = "tooltip"
+member = "deferred tooltip flush"
+since = "1.21.6"
+until = "1.21.9"
+value = "`renderDeferredTooltip()`"
+conf = "★★★"
+symbols = ["renderDeferredTooltip"]
+
+[[row]]
+id = "tooltip.deferred-flush.elements"
+subsystem = "tooltip"
+member = "deferred tooltip flush"
+since = "1.21.9"
+until = "26.1"
+value = "`renderDeferredElements()`"
+conf = "★★★"
+symbols = ["renderDeferredElements"]
+
+[[row]]
+id = "tooltip.first-line-gap.all"
+subsystem = "tooltip"
+member = "first-line gap"
+since = "1.20.1"
+until = "26.3"
+value = "every multi-line tooltip gets a **2 px** gap under line 1; a single-line tooltip is 2 px shorter"
+conf = "★★"
+note = "bytecode-verified on 26.2 only"
+
+[[row]]
+id = "tooltip.first-line-gap.item-only"
+subsystem = "tooltip"
+member = "first-line gap"
+since = "26.3"
+silent = true
+value = "added only when `extraSpaceAfterFirstLine == true` (`heightOffset = (!extra || lines == 1) ? -2 : 0`; gap `extra ? 2 : 0`). `setTooltipForNextFrame(Font, ItemStack, x, y)` passes `true`; every `Component`, `FormattedCharSequence` and widget-`Tooltip` path passes `false`: item tooltips look the same, **multi-line text/widget tooltips are 4 px shorter** and lose the title gap. Pass `true` for a non-item \"title + body\" tooltip"
+conf = "★★★"
+symbols = ["extraSpaceAfterFirstLine"]
+
+[[row]]
+id = "tooltip.render-util.constants"
+subsystem = "tooltip"
+member = "TooltipRenderUtil constants"
+since = "26.2"
+value = "`MOUSE_OFFSET = 12`; `PADDING_LEFT/RIGHT/TOP/BOTTOM = 3`; `MARGIN = 9`; `BACKGROUND_COLOR = 0xF0100010`; `BORDER_COLOR_TOP = 0x505000FF`; `BORDER_COLOR_BOTTOM = 0x5028007F`; `Tooltip.MAX_WIDTH = 170`"
+conf = "★★★"
+note = "verified unchanged 26.2 → 26.4-snapshot-8"
+
+[[row]]
+id = "tooltip.s8.api"
+subsystem = "tooltip"
+member = "Tooltip factory methods"
+since = "26.4"
+value = "`Tooltip.createForItem(List<Component>, ItemStack)`, `Tooltip.extraSpaceAfterFirstLine()`, `besideCursor()`; `Button.Builder.tooltip(Component)`; container tooltips come from `SlotWidget` (`Supplier<Tooltip>` / `Function<Slot, Tooltip>`)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["createForItem", "besideCursor"]
+
+[[row]]
+id = "tooltip.s8.bugs"
+subsystem = "tooltip"
+member = "open 26.4 tooltip bugs"
+kind = "gotcha"
+since = "26.4"
+value = "MC-313103 (gap misplaced when an item name wraps) is open on snapshot-8; MC-313046 (item-tooltip y) was fixed in snapshot-8. Expect further adjustment"
+conf = "★★★"
+
+[[row]]
+id = "tooltip.component.forge"
+subsystem = "tooltip"
+member = "custom tooltip component registration"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.2"
+value = "`RegisterClientTooltipComponentFactoriesEvent` on the mod bus: `event.register(MyTooltipComponent.class, MyClientTooltipComponent::new)`"
+conf = "★★★"
+symbols = ["RegisterClientTooltipComponentFactoriesEvent"]
+
+[[row]]
+id = "tooltip.component.neoforge"
+subsystem = "tooltip"
+member = "custom tooltip component registration"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.4"
+value = "`RegisterClientTooltipComponentFactoriesEvent` on the mod bus: `event.register(MyTooltipComponent.class, MyClientTooltipComponent::new)`"
+conf = "★★★"
+note = "unchanged on 26.3.x"
+symbols = ["RegisterClientTooltipComponentFactoriesEvent"]
+
+[[row]]
+id = "tooltip.component.fabric.callback"
+subsystem = "tooltip"
+member = "custom tooltip component registration"
+loader = "fabric"
+since = "1.20.1"
+until = "26.1"
+value = "`TooltipComponentCallback.EVENT` (fabric-rendering-v1)"
+conf = "★★"
+note = "verified ≤1.21.x only"
+symbols = ["TooltipComponentCallback"]
+
+[[row]]
+id = "tooltip.component.fabric.client"
+subsystem = "tooltip"
+member = "custom tooltip component registration"
+loader = "fabric"
+since = "26.2"
+value = "`ClientTooltipComponentCallback`"
+conf = "★★★"
+note = "unchanged 26.2 → 26.4 branch"
+symbols = ["ClientTooltipComponentCallback"]
+
+[[row]]
+id = "tooltip.unverified.fabric-26.1"
+subsystem = "tooltip"
+member = "Fabric tooltip-component callback on 26.1"
+loader = "fabric"
+kind = "unverified"
+since = "26.1"
+until = "26.2"
+value = "neither `TooltipComponentCallback` (verified ≤1.21.x) nor `ClientTooltipComponentCallback` (verified 26.2+) was checked on 26.1"
+conf = "★"
+
+# ================================================================ TOASTS
+
+[[row]]
+id = "toast.manager.component"
+subsystem = "toast"
+member = "toast manager"
+since = "1.20.1"
+until = "1.21.2"
+value = "`ToastComponent`, from `Minecraft#getToasts()`"
+conf = "★★★"
+symbols = ["ToastComponent", "getToasts"]
+
+[[row]]
+id = "toast.manager.manager"
+subsystem = "toast"
+member = "toast manager"
+since = "1.21.2"
+until = "26.4"
+value = "`ToastManager`, from `Minecraft#getToastManager()`"
+conf = "★★★"
+symbols = ["ToastManager", "getToastManager"]
+
+[[row]]
+id = "toast.manager.renderable"
+subsystem = "toast"
+member = "toast manager"
+since = "26.4"
+value = "`ToastManager` (from `getToastManager()`) becomes `Renderable`, following the 26.4 extract shape; toast metrics unchanged"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["ToastManager", "getToastManager"]
+
+[[row]]
+id = "toast.manager.ctor"
+subsystem = "toast"
+member = "ToastManager constructor"
+since = "1.21.11"
+value = "`ToastManager(Minecraft, Options)`"
+conf = "★★★"
+symbols = ["ToastManager"]
+
+[[row]]
+id = "toast.interface.render"
+subsystem = "toast"
+member = "Toast interface"
+since = "1.20.1"
+until = "1.21.2"
+value = "one `render(GuiGraphics, ToastComponent, long timeSinceShown)` returning `Toast.Visibility`; `Toast.TEXTURE` sheet; `slotCount()`"
+conf = "★★★"
+symbols = ["ToastComponent"]
+code = '''
+public interface Toast {
+    ResourceLocation TEXTURE;          // sheet texture
+    Object NO_TOKEN = new Object();
+    int SLOT_HEIGHT = 32;
+    Toast.Visibility render(GuiGraphics g, ToastComponent tc, long timeSinceShown);
+    default int width()  { return 160; }
+    default int height() { return 32; }
+    enum Visibility { SHOW, HIDE }     // ★★ names inferred from usage
+}
+'''
+
+[[row]]
+id = "toast.interface.split"
+subsystem = "toast"
+member = "Toast interface"
+since = "1.21.2"
+until = "26.1"
+value = "split into `getWantedVisibility()` + `update(ToastManager, long)` + `render(GuiGraphics, Font, long)`; `slotCount()` → `occcupiedSlotCount()` *(Mojang's typo)*; `DEFAULT_WIDTH = 160`; `Toast.TEXTURE` removed (sprite atlas)"
+conf = "★★★"
+symbols = ["getWantedVisibility", "occcupiedSlotCount", "ToastManager"]
+
+[[row]]
+id = "toast.interface.extract"
+subsystem = "toast"
+member = "Toast interface"
+since = "26.1"
+until = "26.4"
+value = "`render` → `extractRenderState(GuiGraphicsExtractor, Font, long)`; `getWantedVisibility()` / `update(ToastManager, long)` as before"
+conf = "★★★"
+symbols = ["getWantedVisibility", "occcupiedSlotCount", "ToastManager", "GuiGraphicsExtractor"]
+
+[[row]]
+id = "toast.interface.position"
+subsystem = "toast"
+member = "Toast position and sound hooks"
+since = "1.21.11"
+value = "`xPos(int, float)`, `yPos(int)`, `getSoundEvent()`, `onFinishedRendering()`"
+conf = "★★"
+note = "present by 1.21.11; first seen somewhere in 1.21.9–1.21.11"
+
+[[row]]
+id = "toast.nowplaying"
+subsystem = "toast"
+member = "built-in toasts"
+kind = "change"
+since = "1.21.11"
+value = "`NowPlayingToast` added"
+conf = "★★★"
+
+[[row]]
+id = "toast.friend"
+subsystem = "toast"
+member = "built-in toasts"
+kind = "change"
+since = "26.2"
+value = "`FriendToast` added"
+conf = "★★★"
+
+[[row]]
+id = "toast.social-sprite.removed"
+subsystem = "toast"
+member = "toast sprites"
+kind = "change"
+since = "26.4"
+value = "`toast/social_interactions` sprite removed"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+[[row]]
+id = "toast.system-ids.plural"
+subsystem = "toast"
+member = "SystemToast id type"
+since = "1.20.1"
+until = "1.20.5"
+value = "`SystemToast.SystemToastIds` (plural)"
+conf = "★★★"
+symbols = ["SystemToastIds"]
+
+[[row]]
+id = "toast.system-ids.singular"
+subsystem = "toast"
+member = "SystemToast id type"
+since = "1.20.5"
+value = "`SystemToast.SystemToastId`"
+conf = "★★★"
+symbols = ["SystemToastId"]
+
+[[row]]
+id = "toast.add.old"
+subsystem = "toast"
+member = "show a toast"
+since = "1.20.1"
+until = "1.21.2"
+value = "`Minecraft.getInstance().getToasts().addToast(toast)`"
+conf = "★★★"
+symbols = ["getToasts"]
+
+[[row]]
+id = "toast.add.new"
+subsystem = "toast"
+member = "show a toast"
+since = "1.21.2"
+value = "`Minecraft.getInstance().getToastManager().addToast(toast)`; scale your duration by `getNotificationDisplayTimeMultiplier()`"
+conf = "★★★"
+symbols = ["getToastManager"]
+
+[[row]]
+id = "toast.idiom.d"
+subsystem = "toast"
+member = "custom toast"
+since = "1.21.2"
+until = "1.21.6"
+value = "`blitSprite(RenderType::guiTextured, …)`; colors with alpha"
+conf = "★★★"
+symbols = ["ToastManager", "getWantedVisibility", "RenderType::guiTextured", "ResourceLocation.withDefaultNamespace"]
+code = '''
+public class MyToast implements Toast {
+    private static final ResourceLocation BG = ResourceLocation.withDefaultNamespace("toast/advancement");
+    private Toast.Visibility visibility = Toast.Visibility.HIDE;
+
+    @Override public Toast.Visibility getWantedVisibility() { return this.visibility; }
+    @Override public void update(ToastManager mgr, long timeSinceShown) {
+        this.visibility = timeSinceShown < 5000L * mgr.getNotificationDisplayTimeMultiplier()
+                        ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+    }
+    @Override public void render(GuiGraphics g, Font font, long timeSinceShown) {
+        g.blitSprite(RenderType::guiTextured, BG, 0, 0, this.width(), this.height());
+        g.drawString(font, this.title,   18,  7, 0xFFFF8800, false);
+        g.drawString(font, this.message, 18, 18, 0xFFFFFFFF, false);
+    }
+}
+'''
+
+[[row]]
+id = "toast.idiom.f"
+subsystem = "toast"
+member = "custom toast"
+since = "1.21.6"
+until = "1.21.11"
+value = "`blitSprite(RenderPipelines.GUI_TEXTURED, …)`; colors must carry alpha"
+conf = "★★"
+note = "assembled from the per-era drawing rows"
+symbols = ["ToastManager", "getWantedVisibility", "RenderPipelines.GUI_TEXTURED", "ResourceLocation.withDefaultNamespace"]
+code = '''
+public class MyToast implements Toast {
+    private static final ResourceLocation BG = ResourceLocation.withDefaultNamespace("toast/advancement");
+    private Toast.Visibility visibility = Toast.Visibility.HIDE;
+
+    @Override public Toast.Visibility getWantedVisibility() { return this.visibility; }
+    @Override public void update(ToastManager mgr, long timeSinceShown) {
+        this.visibility = timeSinceShown < 5000L * mgr.getNotificationDisplayTimeMultiplier()
+                        ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+    }
+    @Override public void render(GuiGraphics g, Font font, long timeSinceShown) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, BG, 0, 0, this.width(), this.height());
+        g.drawString(font, this.title,   18,  7, 0xFFFF8800, false);
+        g.drawString(font, this.message, 18, 18, 0xFFFFFFFF, false);
+    }
+}
+'''
+
+[[row]]
+id = "toast.idiom.h"
+subsystem = "toast"
+member = "custom toast"
+since = "1.21.11"
+until = "26.1"
+value = "as 1.21.6–1.21.10 with `Identifier`"
+conf = "★★"
+note = "assembled from the per-era drawing rows"
+symbols = ["ToastManager", "getWantedVisibility", "RenderPipelines.GUI_TEXTURED", "Identifier.withDefaultNamespace"]
+code = '''
+public class MyToast implements Toast {
+    private static final Identifier BG = Identifier.withDefaultNamespace("toast/advancement");
+    private Toast.Visibility visibility = Toast.Visibility.HIDE;
+
+    @Override public Toast.Visibility getWantedVisibility() { return this.visibility; }
+    @Override public void update(ToastManager mgr, long timeSinceShown) {
+        this.visibility = timeSinceShown < 5000L * mgr.getNotificationDisplayTimeMultiplier()
+                        ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+    }
+    @Override public void render(GuiGraphics g, Font font, long timeSinceShown) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, BG, 0, 0, this.width(), this.height());
+        g.drawString(font, this.title,   18,  7, 0xFFFF8800, false);
+        g.drawString(font, this.message, 18, 18, 0xFFFFFFFF, false);
+    }
+}
+'''
+
+[[row]]
+id = "toast.idiom.i"
+subsystem = "toast"
+member = "custom toast"
+since = "26.1"
+until = "26.4"
+value = "`extractRenderState(GuiGraphicsExtractor, Font, long)`; `g.text(…)`"
+conf = "★★"
+note = "assembled from the per-era drawing rows"
+symbols = ["ToastManager", "getWantedVisibility", "RenderPipelines.GUI_TEXTURED", "Identifier.withDefaultNamespace", "GuiGraphicsExtractor"]
+code = '''
+public class MyToast implements Toast {
+    private static final Identifier BG = Identifier.withDefaultNamespace("toast/advancement");
+    private Toast.Visibility visibility = Toast.Visibility.HIDE;
+
+    @Override public Toast.Visibility getWantedVisibility() { return this.visibility; }
+    @Override public void update(ToastManager mgr, long timeSinceShown) {
+        this.visibility = timeSinceShown < 5000L * mgr.getNotificationDisplayTimeMultiplier()
+                        ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+    }
+    @Override public void extractRenderState(GuiGraphicsExtractor g, Font font, long timeSinceShown) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, BG, 0, 0, this.width(), this.height());
+        g.text(font, this.title,   18,  7, 0xFFFF8800, false);
+        g.text(font, this.message, 18, 18, 0xFFFFFFFF, false);
+    }
+}
+'''
+
+[[row]]
+id = "toast.unverified.position-hooks"
+subsystem = "toast"
+member = "Toast position/sound hooks: first version"
+kind = "unverified"
+since = "1.21.9"
+until = "1.21.11"
+value = "`xPos(int, float)`, `yPos(int)`, `getSoundEvent()`, `onFinishedRendering()` were recorded as \"1.21.9–1.21.11\" without the exact first version"
+conf = "★"
+
+[[row]]
+id = "toast.unverified.visibility-names"
+subsystem = "toast"
+member = "Toast.Visibility constant names"
+kind = "unverified"
+since = "1.20.1"
+value = "`SHOW` / `HIDE` inferred from usage"
+conf = "★★"

@@ -1,0 +1,148 @@
+# Version-bound UX contracts (ux-principles §1 and §3, accessibility §1–3). Owner: core/ux-interaction.md,
+# core/accessibility.md. Source: 26.3 and 26.4-snapshot-7/8 javap + Mojang patch notes.
+
+[[row]]
+id = "ux.kbd.slotwidget"
+subsystem = "container"
+member = "keyboard slot navigation"
+since = "26.4"
+value = "every slot is a focusable `SlotWidget` (18×18, 1 px border), grouped into Tab stops by the `Slot` constructor's `Slot.Section` (`EQUIPMENT, CONTAINER, INPUT, SECOND_INPUT, FUEL, RESULT, INVENTORY, HOTBAR`). Give every `Slot` its honest section"
+conf = "★★★"
+note = "26.4-snapshot-7+"
+symbols = ["SlotWidget", "Slot.Section"]
+
+[[row]]
+id = "ux.kbd.tab"
+subsystem = "container"
+member = "Tab / Shift+Tab in a container"
+since = "26.4"
+value = "moves between slot groups in `*_TAB_GROUP` order (equipment 1 → hotbar 10); a mod input slot tagged `CONTAINER` lands in the wrong tab stop"
+conf = "★★★"
+
+[[row]]
+id = "ux.kbd.arrows"
+subsystem = "container"
+member = "arrow keys in a container"
+since = "26.4"
+value = "move within a slot group, grid-aware: lay slots on the 18 px grid so arrow geometry matches what players see"
+conf = "★★★"
+
+[[row]]
+id = "ux.kbd.activate"
+subsystem = "container"
+member = "Enter / Space on a slot"
+since = "26.4"
+value = "left-click the focused slot; Ctrl+Enter/Space = right-click; Shift+Enter/Space = shift-click (`quickMoveStack`, same rules); double press within 250 ms = collect; arrow while holding the select key = spread; hotbar and drop keys act on the focused slot. All free for real `Slot`s"
+conf = "★★★"
+
+[[row]]
+id = "ux.kbd.custom-widgets"
+subsystem = "container"
+member = "custom controls in a container screen"
+since = "26.4"
+value = "must be real focusable `AbstractWidget`s or the Tab cycle skips them; screens whose visible slot set changes (tabs, recipe book) override/call `updateSlotWidgets()`"
+conf = "★★★"
+symbols = ["updateSlotWidgets"]
+
+[[row]]
+id = "ux.narration.slot"
+subsystem = "container"
+member = "slot narration"
+since = "26.4"
+value = "vanilla narrates each `SlotWidget`: contents, tooltip, the special-slot name (`Slot#getNarrationName()`, falling back to the `SlotGroup` name) and position (\"3 out of 9\", or row/column via `GroupNarration`). Free for `AbstractContainerScreen` when every `Slot` has a meaningful `Slot.Section`; override `getNarrationName()` on upgrade, filter and fuel-like slots"
+conf = "★★★"
+note = "26.4-snapshot-7+"
+symbols = ["getNarrationName", "GroupNarration"]
+
+[[row]]
+id = "ux.kbd.highlight"
+subsystem = "input"
+member = "keyboard-mode highlight and cursor"
+since = "26.4"
+value = "`isHighlighted()` = hovered in mouse mode, focused in keyboard mode (`InputType.KEYBOARD_SELECTION`). The cursor hides while keyboard-navigating and returns after 7 px of mouse movement; hovered list entries get a grey outline. Draw highlight from `isHighlighted()`, never `isHovered() || isFocused()` (two controls light up while the hidden cursor rests on one)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["isHighlighted", "InputType.KEYBOARD_SELECTION"]
+
+[[row]]
+id = "ux.focus.shared-sprite"
+subsystem = "input"
+member = "focus indicator"
+since = "1.20.1"
+until = "26.4"
+value = "no separate focus sprite: `isSelected() = isHovered() || isFocused()`, so hover and focus share one texture. Draw your own 1–2 px outline when `isFocused()`"
+conf = "★★★"
+
+[[row]]
+id = "ux.kbd.editbox"
+subsystem = "input"
+member = "EditBox keyboard editing"
+since = "26.4"
+value = "two-step: Tab focuses and edits; arrow keys only highlight, then Enter/Space enters edit mode (`EditBox#setCanChangeValue`)"
+conf = "★★★"
+symbols = ["setCanChangeValue"]
+
+[[row]]
+id = "ux.input.left-only"
+subsystem = "input"
+member = "primary-action mouse button"
+since = "26.4"
+value = "vanilla ignores non-left buttons in lists, links and suggestions; test with `MouseButtonEvent#isLeftMouse()`"
+conf = "★★★"
+symbols = ["isLeftMouse"]
+
+[[row]]
+id = "ux.input.sdl-buttons"
+subsystem = "input"
+member = "raw mouse-button ints"
+since = "26.3"
+before = "GLFW button numbering"
+value = "SDL button numbering (left 1, right 3): never compare raw button ints"
+silent = true
+conf = "★★★"
+
+[[row]]
+id = "ux.input.hotkeys-while-typing"
+subsystem = "input"
+member = "screen hotkeys while typing"
+since = "26.3"
+value = "text widgets return `capturesInput() = true` while focused; check `Screen#isInputCaptured()` before acting on single-key shortcuts (vanilla container screens do before treating the inventory key as close)"
+conf = "★★★"
+symbols = ["capturesInput", "isInputCaptured"]
+
+[[row]]
+id = "ux.input.ctrl-click"
+subsystem = "input"
+member = "Ctrl-click = right-click option (macOS)"
+since = "26.3"
+value = "hand-rolled click handling must honor `Options#ctrlClickEmulatesRightClick()`; vanilla widgets already do"
+conf = "★★★"
+symbols = ["ctrlClickEmulatesRightClick"]
+
+[[row]]
+id = "ux.input.quit-shortcuts"
+subsystem = "input"
+member = "Quit Shortcuts option"
+since = "26.3"
+value = "don't bind Cmd+Q / Alt+F4-style combos in screens; `InputQuirks.isQuitShortcutDown()` owns them"
+conf = "★★★"
+symbols = ["InputQuirks"]
+
+[[row]]
+id = "ux.input.narration-trigger"
+subsystem = "input"
+member = "narration trigger"
+since = "26.3"
+value = "`NarrationElementOutput#narrationTrigger()` is `MOUSE` / `KEYBOARD` / `SYSTEM` and `Screen#updateNarratorStatus` takes a `NarrationTrigger`: narrate less eagerly on `MOUSE` hover than on `KEYBOARD` focus, matching vanilla"
+conf = "★★★"
+note = "guidance ★"
+symbols = ["NarrationTrigger"]
+
+[[row]]
+id = "ux.unverified.kbd-contracts"
+subsystem = "container"
+member = "keyboard slot contracts"
+since = "26.4"
+kind = "unverified"
+value = "read from 26.4-snapshot-7/8 jars and patch notes; creative inventory and the recipe book are not keyboard-navigable yet in those snapshots; behaviour can change before release"
+conf = "★"

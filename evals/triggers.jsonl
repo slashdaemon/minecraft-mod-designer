@@ -1,0 +1,20 @@
+{"q": "my tooltip renders behind the item in my custom screen", "trigger": true, "split": "train"}
+{"q": "why is my GUI off-centre at GUI scale 4", "trigger": true, "split": "train"}
+{"q": "HudElementRegistry vs HudRenderCallback which one", "trigger": true, "split": "train"}
+{"q": "design a config screen for my Minecraft mod that feels vanilla", "trigger": true, "split": "train"}
+{"q": "GuiGraphicsExtractor blitSprite signature", "trigger": true, "split": "train"}
+{"q": "keyboard navigation for my container screen in 26.4", "trigger": true, "split": "train"}
+{"q": "review my mod's HUD overlay for accessibility", "trigger": true, "split": "test"}
+{"q": "nine_slice mcmeta border not tiling right", "trigger": true, "split": "test"}
+{"q": "JEI covers my side tabs, how do I stop that", "trigger": true, "split": "test"}
+{"q": "my text box stopped typing on 26.3", "trigger": true, "split": "test"}
+{"q": "what Loom and Fabric API versions do I need for 1.21.4", "trigger": false, "split": "train"}
+{"q": "port my CustomPacketPayload networking from 1.20.4 to 1.21", "trigger": false, "split": "train"}
+{"q": "add a loot table and blockstate for a ruby block on 1.21.1", "trigger": false, "split": "train"}
+{"q": "neoforge.mods.toml dependency ordering", "trigger": false, "split": "train"}
+{"q": "my mixin refmap fails on Forge 1.20.1", "trigger": false, "split": "train"}
+{"q": "jar-in-jar a library with include() in Loom", "trigger": false, "split": "train"}
+{"q": "registering a DeferredRegister for items on NeoForge", "trigger": false, "split": "test"}
+{"q": "React dashboard for my Minecraft server stats", "trigger": false, "split": "test"}
+{"q": "write a datapack that changes mob spawns", "trigger": false, "split": "test"}
+{"q": "BlockEntity NBT saveAdditional to ValueOutput port", "trigger": false, "split": "test"}

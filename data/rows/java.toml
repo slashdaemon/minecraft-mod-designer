@@ -1,0 +1,179 @@
+# Java language level, Mixin and threading per era (java-patterns §5–7). Owner: core/java-runtime.md.
+# Sources: openjdk.org JEP pages; loader Mixin jars / maven metadata; loader docs (★★ rows).
+
+[[row]]
+id = "java.jdk.17"
+subsystem = "java"
+member = "player JDK / shared-tree `--release`"
+since = "1.20.1"
+until = "1.20.5"
+value = "**17** / `--release 17`"
+conf = "★★★"
+
+[[row]]
+id = "java.jdk.21"
+subsystem = "java"
+member = "player JDK / shared-tree `--release`"
+since = "1.20.5"
+until = "26.1"
+value = "**21** / `--release 21`"
+conf = "★★★"
+
+[[row]]
+id = "java.jdk.25"
+subsystem = "java"
+member = "player JDK / shared-tree `--release`"
+since = "26.1"
+value = "**25** / `--release 25`"
+conf = "★★★"
+
+[[row]]
+id = "java.features.17"
+subsystem = "java"
+member = "language features in a shared tree"
+since = "1.20.1"
+until = "1.20.5"
+value = "records, sealed types, `instanceof` patterns, switch expressions, text blocks. **Not** pattern `switch`, record patterns, sequenced collections (`getFirst()`), `Math.clamp`: those belong in a Java 21+ band file. Restore reducer exhaustiveness with a test over `getPermittedSubclasses()`"
+conf = "★★★"
+
+[[row]]
+id = "java.features.21"
+subsystem = "java"
+member = "language features in a shared tree"
+since = "1.20.5"
+until = "26.1"
+value = "adds pattern `switch` (exhaustive reducers and interpreters), record patterns, sequenced collections, virtual threads (never touch MC state from one), `Math.clamp`, `StringBuilder.repeat`. Unnamed `_` (Java 22) and flexible constructor bodies (Java 25) still unavailable"
+conf = "★★★"
+
+[[row]]
+id = "java.features.25"
+subsystem = "java"
+member = "language features in a shared tree"
+since = "26.1"
+value = "adds unnamed `_` (JEP 456), FFM (JEP 454), `///` doc comments, stream gatherers, and JEP 513 flexible constructor bodies (compute a widget's width/label before `super(…)`). JEP 502/507 are preview in 25: never `--enable-preview`"
+conf = "★★★"
+
+[[row]]
+id = "java.mixin.level.17"
+subsystem = "java"
+member = "Mixin `compatibilityLevel`"
+since = "1.20.1"
+until = "1.20.5"
+value = "`JAVA_17`"
+conf = "★★★"
+
+[[row]]
+id = "java.mixin.level.21"
+subsystem = "java"
+member = "Mixin `compatibilityLevel`"
+since = "1.20.5"
+until = "26.1"
+value = "`JAVA_21`"
+conf = "★★★"
+
+[[row]]
+id = "java.mixin.level.25"
+subsystem = "java"
+member = "Mixin `compatibilityLevel`"
+since = "26.1"
+value = "`JAVA_25` (Fabric needs sponge-mixin ≥ 0.16.0, ASM ≥ 9.8)"
+conf = "★★★"
+
+[[row]]
+id = "java.mixin.forge"
+subsystem = "java"
+member = "bundled Mixin"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.2"
+value = "Forge 47.x: **Mixin 0.8.5**, ASM 9.9.1, **no MixinExtras**; highest level `JAVA_17`. Keep mixin bodies to a one-line static hook call: this older Mixin is where javac synthetics (`$SwitchMap`, `SwitchBootstraps`, `StringConcatFactory` indy) can break"
+conf = "★★★"
+
+[[row]]
+id = "java.mixin.neoforge.26"
+subsystem = "java"
+member = "bundled Mixin"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+value = "sponge-mixin 0.17.4+mixin.0.8.7, MixinExtras 0.5.5; highest level `JAVA_25`"
+conf = "★★★"
+
+[[row]]
+id = "java.payload.fabric.netty"
+subsystem = "java"
+member = "payload handler thread"
+loader = "fabric"
+since = "1.20.1"
+until = "1.20.5"
+value = "handlers run on the **Netty** thread: wrap GUI/game access in `client.execute(…)`"
+conf = "★★★"
+
+[[row]]
+id = "java.payload.fabric.main"
+subsystem = "java"
+member = "payload handler thread"
+loader = "fabric"
+since = "1.20.5"
+value = "handlers run on the client main thread by default"
+conf = "★★"
+
+[[row]]
+id = "java.payload.neoforge.main"
+subsystem = "java"
+member = "payload handler thread"
+loader = "neoforge"
+since = "1.20.6"
+value = "handlers run on the main thread by default"
+conf = "★★"
+note = "NeoForge 20.6+"
+
+[[row]]
+id = "java.payload.forge"
+subsystem = "java"
+member = "payload handler thread"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.2"
+value = "hop to the main thread with `ctx.get().enqueueWork(…)`"
+conf = "★★★"
+
+[[row]]
+id = "java.gametest.fabric"
+subsystem = "java"
+member = "screenshot UI tests"
+loader = "fabric"
+since = "1.21.4"
+value = "Fabric client game tests (`fabric-client-gametest-api-v1`): `FabricClientGameTest`, `ClientGameTestContext#assertScreenshotEquals`; see `core/java-runtime.md` §8.2"
+conf = "★★★"
+symbols = ["FabricClientGameTest", "ClientGameTestContext", "assertScreenshotEquals"]
+
+[[row]]
+id = "java.gametest.fallback"
+subsystem = "java"
+member = "screenshot UI tests"
+loader = "fabric"
+since = "1.20.1"
+until = "1.21.4"
+value = "no client game test API: scripted dev client + `Screenshot.grab` + CI image diff"
+conf = "★★★"
+
+[[row]]
+id = "java.unverified.forge-mixin-synthetics"
+subsystem = "java"
+member = "Forge Mixin 0.8.5 and javac synthetics"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.2"
+kind = "unverified"
+value = "whether Mixin 0.8.5 really mis-handles enum `$SwitchMap`, `SwitchBootstraps` or `StringConcatFactory` indy inside mixin bodies is recalled as a risk class, not reproduced; the one-line-hook rule makes it moot"
+conf = "★"
+
+[[row]]
+id = "java.unverified.payload-defaults"
+subsystem = "java"
+member = "payload handler thread defaults"
+since = "1.20.5"
+kind = "unverified"
+value = "the main-thread default per loader version (Fabric 1.20.5+, NeoForge 20.6+) is from secondary sources"
+conf = "★"

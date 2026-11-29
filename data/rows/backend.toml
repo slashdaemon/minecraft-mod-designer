@@ -1,0 +1,697 @@
+# Render backend, GPU abstraction, Vulkan, rendering-mod compatibility, profiling.
+# Source: vulkan-and-performance.md §1–8 and render-pipeline.md §4/§7 (javap, Mojang patch notes,
+# mod changelogs; compatibility status as of 2026-11-11). Subsystem: backend. Id prefix: backend.
+
+# ---------------------------------------------------------------- the GPU abstraction
+[[row]]
+id = "backend.shader-groundwork"
+subsystem = "backend"
+member = "shader groundwork"
+since = "1.21.2"
+kind = "change"
+value = "`ShaderProgram`/`CompiledShaderProgram`, `GpuBuffer`, `GpuFence`, `ProjectionType`; post-effect JSON restructured"
+conf = "★★★"
+
+[[row]]
+id = "backend.device.gl-direct"
+subsystem = "backend"
+member = "GPU access"
+since = "1.20.1"
+until = "1.21.5"
+value = "OpenGL through `RenderSystem` state setters (`enableBlend`, `disableDepthTest`, `setShaderTexture`, `setShaderColor`, …) and `RenderTarget#bindWrite`"
+conf = "★★★"
+note = "the exact version each setter left is unverified; all are absent by 26.1"
+symbols = ["RenderSystem.enableBlend", "RenderSystem.setShaderColor", "RenderSystem.setShaderTexture", "RenderSystem.disableDepthTest"]
+
+[[row]]
+id = "backend.device.abstraction"
+subsystem = "backend"
+member = "GPU access"
+since = "1.21.5"
+until = "26.2"
+value = "`GpuDevice` / `CommandEncoder` / `RenderPass` / `RenderPipeline` via `RenderSystem.getDevice()`; designed to be backend-swappable but OpenGL is still the only backend. State is baked into pipelines; `RenderSystem` state setters mass-removed"
+conf = "★★★"
+symbols = ["GpuDevice", "CommandEncoder", "RenderPass", "RenderSystem.getDevice"]
+
+[[row]]
+id = "backend.device.vulkan"
+subsystem = "backend"
+member = "GPU access"
+since = "26.2"
+value = "same `GpuDevice` interface, with a Vulkan backend (`com.mojang.blaze3d.vulkan.*`: `VulkanBackend`, `VulkanDevice`, `VulkanInstance`, `VulkanPhysicalDevice`, `VulkanCommandEncoder`; `glsl.GlslCompiler` plus the SPIR-V plumbing `IntermediaryShaderModule`, `SpvcUtil`, `SpvSampler`, `SpvUniformBuffer`) beside OpenGL. Never cast or `instanceof`-branch on the device; query `GpuDevice#getDeviceInfo()` / `DeviceFeatures` / `DeviceLimits`"
+conf = "★★★"
+symbols = ["GpuDevice", "CommandEncoder", "RenderPass", "RenderSystem.getDevice"]
+
+[[row]]
+id = "backend.core-shader-json"
+subsystem = "backend"
+member = "custom shaders"
+since = "1.20.1"
+until = "1.21.5"
+value = "core-shader `.json` definitions in `assets/<ns>/shaders/core/` plus GLSL"
+conf = "★★★"
+
+[[row]]
+id = "backend.glsl-pipeline"
+subsystem = "backend"
+member = "custom shaders"
+since = "1.21.5"
+until = "26.2"
+value = "core-shader JSONs **eliminated** (`CoreShaders` → `RenderPipelines`); GLSL `.vsh`/`.fsh` at `assets/<ns>/shaders/<path>`, referenced by identifier from a `RenderPipeline`; `#moj_import` works; variants via `withShaderDefines(…)`"
+conf = "★★★"
+
+[[row]]
+id = "backend.glsl-spirv"
+subsystem = "backend"
+member = "custom shaders"
+since = "26.2"
+value = "still author GLSL: under Vulkan, `GlslCompiler` cross-compiles `.vsh`/`.fsh` to SPIR-V at runtime. **Do not ship SPIR-V**; avoid GL-only GLSL extensions and legacy `gl_` builtins"
+conf = "★★★"
+
+[[row]]
+id = "backend.rp-override"
+subsystem = "backend"
+member = "overriding vanilla core shaders by resource pack"
+since = "1.21.5"
+kind = "gotcha"
+value = "unsupported (Mojang's 25w16a note) and has crashed under Vulkan; don't rely on it"
+conf = "★★"
+
+[[row]]
+id = "backend.gl-enums"
+subsystem = "backend"
+member = "GL enum ints"
+since = "1.21.5"
+kind = "change"
+value = "removed from object references (`GlConst#toGl` only): use `BlendFactor`/`BlendOp`, `CompareOp`, `PolygonMode`, `LogicOp`, `AddressMode`, `FilterMode`"
+conf = "★★★"
+
+[[row]]
+id = "backend.rendertarget.fbo"
+subsystem = "backend"
+member = "render-to-texture"
+since = "1.20.1"
+until = "1.21.5"
+value = "bind an FBO (`RenderTarget#framebufferId`, `bindWrite`/`unbindWrite`, `checkStatus`, `setClearColor`), render, unbind, blit"
+conf = "★★★"
+
+[[row]]
+id = "backend.rendertarget.pass"
+subsystem = "backend"
+member = "render-to-texture"
+since = "1.21.5"
+value = "`CommandEncoder#createRenderPass(…)` scoped in try-with-resources; in GUI code use Picture-in-Picture instead (it pools the texture)"
+conf = "★★★"
+symbols = ["CommandEncoder"]
+
+[[row]]
+id = "backend.renderpass.code"
+subsystem = "backend"
+member = "scoped render pass"
+since = "26.2"
+until = "26.4"
+note = "as read on 26.2; the earliest version of this exact shape was not recorded"
+code = """
+try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
+        .createRenderPass(() -> MOD_ID + " example pass",
+                          colorTextureView, Optional.empty(),
+                          mainTarget.getDepthTextureView(), OptionalDouble.empty())) {
+    pass.setPipeline(pipeline);
+    RenderSystem.bindDefaultUniforms(pass);
+    pass.setUniform("DynamicTransforms", dynamicTransforms);
+    pass.setVertexBuffer(0, info.vertexBuffer().slice());
+    pass.setIndexBuffer(info.indexBuffer(), info.indexType());
+    pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
+}
+"""
+conf = "★★★"
+symbols = ["RenderPass", "RenderSystem.getDevice"]
+
+[[row]]
+id = "backend.close-abstract"
+subsystem = "backend"
+member = "GPU resource lifetime"
+since = "1.21.5"
+kind = "gotcha"
+value = "`close()` is abstract on `GpuBuffer`/`GpuTexture`/`RenderTarget` and the resource counts as deleted afterwards: close everything you create on `removed()`/shutdown, not on GC"
+conf = "★★★"
+
+[[row]]
+id = "backend.sampler.bind"
+subsystem = "backend"
+member = "RenderPass#bindTexture"
+since = "1.21.11"
+value = "mandatory sampler argument: pull it from `RenderSystem#getSamplerCache()` (all 32 combinations pre-cached), never `createSampler()` per frame"
+conf = "★★★"
+symbols = ["getSamplerCache"]
+
+[[row]]
+id = "backend.readback"
+subsystem = "backend"
+member = "pixel readback / screenshots"
+since = "1.21.2"
+until = "26.4"
+value = "copy → fence → map → `NativeImage`: `CommandEncoder#copyTextureToBuffer`, `GpuFence`, `RenderTarget#getColorTexture()`/`getColorTextureView()`; `CommandEncoder#writeToTexture` for uploads. `glReadPixels` against a bound FBO is dead"
+note = "`copyTextureToBuffer` offsets became `long` at 1.21.11; the 26.x ergonomic wrapper is unverified"
+conf = "★★★"
+
+[[row]]
+id = "backend.writetotexture.264"
+subsystem = "backend"
+member = "pixel readback / screenshots"
+since = "26.4"
+value = "`CommandEncoder.writeToTexture(NativeImage…)` removed; the upload path is in `minecraft-mod-expert` (`api-migration-deltas.md`, 26.4 snapshot preview)"
+conf = "★★★"
+
+[[row]]
+id = "backend.blittoscreen"
+subsystem = "backend"
+member = "present / blit to screen"
+since = "1.20.1"
+until = "26.2"
+value = "`RenderTarget#blitToScreen`, vsync setting, `presentFrame`"
+conf = "★★★"
+
+[[row]]
+id = "backend.gpusurface"
+subsystem = "backend"
+member = "present / blit to screen"
+since = "26.2"
+value = "`GpuSurface#blitFromTexture`; `GpuSurface#configure` replaces vsync; `GpuSurface#present` replaces `presentFrame`"
+conf = "★★★"
+symbols = ["GpuSurface"]
+
+[[row]]
+id = "backend.multibuffersource"
+subsystem = "backend"
+member = "buffer source"
+since = "1.20.1"
+until = "26.2"
+value = "`MultiBufferSource` / `MultiBufferSource.BufferSource`"
+conf = "★★★"
+symbols = ["MultiBufferSource"]
+
+[[row]]
+id = "backend.feature-render"
+subsystem = "backend"
+member = "buffer source"
+since = "26.2"
+value = "`MultiBufferSource` removed: `SubmitNode` → `FeatureRenderPhase` → `FeatureRenderer`, driven by `FeatureRenderDispatcher` over a `SubmitNodeStorage`; closest single replacement is `RenderTypeFeatureRenderer`"
+conf = "★★★"
+symbols = ["FeatureRenderDispatcher", "SubmitNodeStorage"]
+
+[[row]]
+id = "backend.texture-format"
+subsystem = "backend"
+member = "texture format type"
+since = "1.21.5"
+until = "26.2"
+value = "`TextureFormat`"
+conf = "★★★"
+
+[[row]]
+id = "backend.gpuformat"
+subsystem = "backend"
+member = "texture format type"
+since = "26.2"
+value = "`GpuFormat`"
+conf = "★★★"
+symbols = ["GpuFormat"]
+
+[[row]]
+id = "backend.reversed-depth"
+subsystem = "backend"
+member = "depth convention"
+since = "26.2"
+kind = "gotcha"
+silent = true
+value = "reversed depth buffer: `DepthStencilState` compare is `GREATER_THAN_OR_EQUAL` (was `LESS_THAN_OR_EQUAL`) and depth-bias ints are their additive inverses. Any hand-written depth comparison or bias from a 1.21.x mod is now backwards"
+conf = "★★★"
+
+[[row]]
+id = "backend.graphicsworkarounds"
+subsystem = "backend"
+member = "GraphicsWorkarounds"
+since = "26.2"
+kind = "change"
+value = "renamed, not 1:1: `GlHeuristics`, `HintsAndWorkarounds`"
+conf = "★★★"
+
+[[row]]
+id = "backend.glstatemanager"
+subsystem = "backend"
+member = "GlStateManager"
+since = "26.2"
+kind = "gotcha"
+value = "still `public`, but GL-only by construction: dead for Vulkan users. There is no ambient state to save/restore; if you are writing a save/restore pair, you are writing GL"
+conf = "★★★"
+
+[[row]]
+id = "backend.direct-gl"
+subsystem = "backend"
+member = "org.lwjgl.opengl imports"
+since = "26.2"
+kind = "gotcha"
+silent = true
+value = "compiles, and works on your dev machine while GL is active, but is dead under Vulkan. Also never assume `RenderSystem.getDevice()` is a `GlDevice`"
+conf = "★★★"
+
+[[row]]
+id = "backend.glfw"
+subsystem = "backend"
+member = "windowing library"
+since = "1.20.1"
+until = "26.3"
+value = "GLFW: vanilla ships `lwjgl-glfw` / `lwjgl-tinyfd`"
+conf = "★★★"
+symbols = ["org.lwjgl.glfw", "GLFW"]
+
+[[row]]
+id = "backend.sdl"
+subsystem = "backend"
+member = "windowing library"
+since = "26.3"
+value = "SDL3 (`lwjgl-sdl`); `lwjgl-glfw`/`lwjgl-tinyfd` are no longer shipped, so `org.lwjgl.glfw.*` is class-not-found on every backend. Use `InputConstants.*` for keys and `Blaze3D.openUri/openPath` for links"
+conf = "★★★"
+
+[[row]]
+id = "backend.render-thread"
+subsystem = "backend"
+member = "render-thread rule"
+since = "1.21.5"
+kind = "gotcha"
+value = "all GPU work on the render thread: guard with `RenderSystem.isOnRenderThread()`; `assertOnRenderThread()` throws `IllegalStateException(\"Rendersystem called from wrong thread\")`. Resource-reload listeners, config watchers, network handlers and async I/O are the usual offenders"
+conf = "★★★"
+
+[[row]]
+id = "backend.renderstate-submit-only"
+subsystem = "backend"
+member = "GuiRenderState writes"
+since = "1.21.6"
+kind = "gotcha"
+value = "never write to a `GuiRenderState` outside the submission phase: another thread may be drawing frame N while you extract N+1"
+conf = "★★★"
+
+[[row]]
+id = "backend.draw-cost"
+subsystem = "backend"
+member = "cost of a GUI draw call"
+since = "1.21.6"
+value = "a `fill`/`blit`/`text` call is not a draw call: it appends a render-state record that is sorted and batched. Cost moved from GPU submission to CPU object construction + sorting (optimised for fewer pipeline/texture switches over determinism)"
+conf = "★★★"
+
+[[row]]
+id = "backend.text-batching.manual"
+subsystem = "backend"
+member = "text batching"
+since = "1.20.1"
+until = "1.21.6"
+value = "`Font#drawInBatch(…, MultiBufferSource.BufferSource, …)` then one `endBatch()`; repeated immediate text = one flush each"
+conf = "★★★"
+
+[[row]]
+id = "backend.text-batching.auto"
+subsystem = "backend"
+member = "text batching"
+since = "1.21.6"
+value = "automatic via `GuiTextRenderState` → glyph states: just call the draw-context text method"
+conf = "★★★"
+
+# ---------------------------------------------------------------- Vulkan availability per version
+[[row]]
+id = "backend.api.gl-only"
+subsystem = "backend"
+member = "graphics API"
+since = "1.20.1"
+until = "26.2"
+value = "OpenGL only"
+conf = "★★★"
+
+[[row]]
+id = "backend.api.optin"
+subsystem = "backend"
+member = "graphics API"
+since = "26.2"
+until = "26.4"
+value = "Vulkan is opt-in and experimental: Video Settings → **Graphics API** (*Default* / *Prefer Vulkan (Experimental)* / *Prefer OpenGL*); *Default* = *Prefer OpenGL*. A settings toggle, not a launch flag. Each option falls back to the other if unavailable, and a startup crash auto-switches (*Prefer Vulkan* → *Default* → *Prefer OpenGL*)"
+note = "26.2 released 2026-06-16"
+conf = "★★★"
+
+[[row]]
+id = "backend.api.default-vulkan"
+subsystem = "backend"
+member = "graphics API"
+since = "26.4"
+value = "*Default* = *Prefer Vulkan* (snapshot-1) and the startup-crash auto-switch is gone; snapshot-7 picks OpenGL or Vulkan **at random per launch** (notes say it will be reverted; snapshot-8 did not revert it). Assume Vulkan, and test both backends every release"
+silent = true
+conf = "★★"
+note = "Mojang launcher patch notes"
+
+[[row]]
+id = "backend.api.no-crash-fallback"
+subsystem = "backend"
+member = "crash fallback"
+since = "26.4"
+kind = "gotcha"
+value = "a GUI mod that crashes the Vulkan backend at startup leaves the user on Vulkan, crashing, until they change the setting by hand (inferred from the snapshot-1 note)"
+conf = "★"
+
+[[row]]
+id = "backend.api.random-repro"
+subsystem = "backend"
+member = "can't-reproduce reports"
+since = "26.4"
+kind = "gotcha"
+value = "with a random backend per launch, a bug can appear on alternate launches of the same machine: always ask for the F3 `system_specs` backend line"
+conf = "★★"
+
+[[row]]
+id = "backend.dxgi"
+subsystem = "backend"
+member = "Prefer DXGI Present"
+since = "26.4"
+value = "Windows-only experimental video setting (snapshot-5: IME, VRR, faster fullscreen alt-tab); no known GUI impact, note it in bug triage next to the F3 backend line"
+conf = "★"
+
+[[row]]
+id = "backend.264.s8-fixes"
+subsystem = "backend"
+member = "26.4-snapshot-8 GUI fixes"
+since = "26.4"
+kind = "change"
+value = "fixes MC-312955 (GUI textures not reloaded on F3+T in earlier 26.4 snapshots) and MC-313046 (tooltips positioned too low/high); terrain vertex data from a texel buffer; OIT via subpasses; resource-pack format 103.0"
+conf = "★★"
+
+[[row]]
+id = "backend.vulkan.requirements"
+subsystem = "backend"
+member = "Vulkan requirements"
+since = "26.2"
+value = "Vulkan 1.2 with `VK_KHR_dynamic_rendering` and push descriptors (driver-level: a capable GPU on an old driver still falls back); Windows and Linux natively, macOS via MoltenVK; the dedicated GPU is preferred over integrated (a change vs OpenGL)"
+note = "Mojang: the requirement may change over time"
+conf = "★★★"
+
+[[row]]
+id = "backend.vulkan.which"
+subsystem = "backend"
+member = "which backend is live"
+since = "26.2"
+value = "F3 debug overlay, `system_specs` section: check it first on every bug report"
+conf = "★★★"
+
+[[row]]
+id = "backend.vulkan.perf"
+subsystem = "backend"
+member = "Vulkan performance"
+since = "26.2"
+value = "not universally faster: Mojang says it \"may not be as performant or stable\"; one independent benchmark: RTX 5090 +21–31%, RX 9070 XT −39% to −58%, Arc B580 −32% to −48%"
+conf = "★"
+
+[[row]]
+id = "backend.vulkan.gl-removal"
+subsystem = "backend"
+member = "OpenGL removal"
+since = "26.2"
+value = "Mojang (2026-02-18): OpenGL will be removed \"once it's happy with the performance and stability\"; no date. Start moving off direct OpenGL now and reuse the internal rendering APIs"
+conf = "★★"
+
+[[row]]
+id = "backend.vulkan.createdevice"
+subsystem = "backend"
+member = "backend selection"
+since = "26.2"
+value = "`GpuBackend#createDevice` takes a `Runnable` for the shaders that must load at startup and can throw `BackendCreationException`"
+conf = "★★★"
+
+[[row]]
+id = "backend.vulkan.test-amd-intel"
+subsystem = "backend"
+member = "release testing"
+since = "26.2"
+kind = "gotcha"
+value = "test with *Prefer Vulkan* on at least one AMD or Intel GPU before every release (vendor behaviour diverges widely); on 26.4 snapshots also test *Prefer OpenGL* explicitly"
+conf = "★★"
+
+# ---------------------------------------------------------------- profiling
+[[row]]
+id = "backend.tracy.gpu"
+subsystem = "backend"
+member = "Tracy"
+since = "26.2"
+value = "`--tracy` now includes GPU timings: the best tool for frame pacing and GPU-side GUI cost"
+conf = "★★★"
+
+# ---------------------------------------------------------------- rendering-mod compatibility (status 2026-11-11)
+[[row]]
+id = "backend.compat.sodium.1211"
+subsystem = "backend"
+member = "Sodium"
+since = "1.21.1"
+until = "1.21.2"
+value = "0.8.x line"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.sodium.12111"
+subsystem = "backend"
+member = "Sodium"
+since = "1.21.11"
+until = "26.1"
+value = "0.8.x line"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.sodium.261"
+subsystem = "backend"
+member = "Sodium"
+since = "26.1"
+until = "26.2"
+value = "0.9.2 also covers 26.1.2"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.sodium.262"
+subsystem = "backend"
+member = "Sodium"
+since = "26.2"
+until = "26.3"
+value = "0.9.0 \"moved all rendering to Mojang's Blaze3D API\": first release with experimental Vulkan support, async graph culling; 0.9.1 fixed a crash rendering very many sections on Vulkan; 0.9.2 also covers 26.2"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.sodium.263"
+subsystem = "backend"
+member = "Sodium"
+since = "26.3"
+until = "26.4"
+value = "release `mc26.3-0.9.2`, beta `mc26.3-0.9.3-beta.4` (Fabric + NeoForge). 0.9.3: SDL message box instead of TinyFD, video-settings options sourced from vanilla, a `VideoSettingsScreen` `onClose` fix for Iris, and `breaks` metadata against known-bad mods: mixins into Sodium's options/video screen are the likely casualties (★; exact list not extracted). Add options through your own config screen"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.iris.262"
+subsystem = "backend"
+member = "Iris"
+since = "26.2"
+until = "26.3"
+value = "`1.11.0+26.2`: OpenGL-only (\"Vulkan is not supported\"); Iris users force *Prefer OpenGL*"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.iris.263"
+subsystem = "backend"
+member = "Iris"
+since = "26.3"
+until = "26.4"
+value = "`1.11.7+26.3` (Fabric + NeoForge; 1.11.5 = 26.3 port, 1.11.6 macOS load fix). Still OpenGL-only; feature request #3416 for vanilla Vulkan is open, no maintainer statement (★). Iris↔Sodium versions are tightly pinned"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.mc308825"
+subsystem = "backend"
+member = "Iris on OpenGL performance"
+since = "26.2"
+until = "26.3"
+kind = "gotcha"
+value = "MC-308825: users forced onto *Prefer OpenGL* to keep Iris shaders saw 180 fps → 30–45 fps (resolved after an Iris-side fix). The OpenGL path is now the less-exercised one"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.shader-split"
+subsystem = "backend"
+member = "shader users"
+since = "26.3"
+value = "split three ways: **Iris** (OpenGL, so Iris and vanilla Vulkan are mutually exclusive), **Sulkan** (Vulkan, own format) and **Vitrail** (Vulkan, OptiFine format). Test GUI, PiP and entity-in-GUI rendering under each where feasible"
+conf = "★★"
+
+[[row]]
+id = "backend.compat.sulkan"
+subsystem = "backend"
+member = "Sulkan"
+since = "26.3"
+until = "26.4"
+value = "`0.6.0` (Fabric, GPL-3.0): native shaders on Minecraft's Vulkan renderer, built on Sodium; 0.5.0 = 26.3 port. 0.6.0: on-disk Vulkan pipeline cache, GPU feature detection (fp16, subgroups, MoltenVK), shader folder `shaders/` → `shaderpacks/` (auto-migrated), Iris/OptiFine packs hidden; own format via `sulkan.json`; pauses effects if MC falls back to OpenGL"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.vitrail"
+subsystem = "backend"
+member = "Vitrail Shaders"
+since = "26.2"
+until = "26.4"
+value = "Fabric + NeoForge: OptiFine-format shader packs on the native Vulkan renderer (~70k downloads); reported to run Complementary (one issue comment). Internals not examined"
+conf = "★"
+
+[[row]]
+id = "backend.compat.vulkanmod"
+subsystem = "backend"
+member = "VulkanMod"
+since = "1.21.11"
+until = "26.2"
+value = "stops at `0.6.8` (1.21.11 / 26.1.2); superseded by vanilla Vulkan"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.embeddium"
+subsystem = "backend"
+member = "Embeddium"
+since = "1.21.1"
+until = "1.21.2"
+value = "newest observed `1.0.15+mc1.21.1`; legacy bands only"
+conf = "★"
+
+[[row]]
+id = "backend.compat.optifine"
+subsystem = "backend"
+member = "OptiFine"
+since = "26.1"
+value = "no evidence of 26.x support: report as unsupported. Iris's site: OptiFine, Canvas or Vulkan mods are incompatible with Iris and will crash"
+conf = "★"
+
+[[row]]
+id = "backend.compat.immediatelyfast.1211"
+subsystem = "backend"
+member = "ImmediatelyFast"
+since = "1.21.1"
+until = "1.21.2"
+value = "1.21.1 line still updated (1.6.15, incl. Forge-family builds); optimises immediate-mode rendering, text, HUD/GUI and maps (`hud_batching`, `fast_text_lookup`, `font_atlas_resizing`); incompatible with OptiFabric/OptiFine"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.immediatelyfast.263"
+subsystem = "backend"
+member = "ImmediatelyFast"
+since = "26.3"
+until = "26.4"
+value = "`1.17.1+26.3` (Fabric/NeoForge/Quilt; 1.17.0 = 26.3 support, 1.17.1 NeoForge crash fix)"
+conf = "★★★"
+
+[[row]]
+id = "backend.compat.none-264"
+subsystem = "backend"
+member = "rendering mods on 26.4"
+since = "26.4"
+value = "none of Sodium, Iris, Sulkan, Vitrail, VulkanMod or ImmediatelyFast has a 26.4 build (2026-11-11)"
+conf = "★★★"
+
+# ---------------------------------------------------------------- could not verify
+[[row]]
+id = "backend.unverified.deltatracker"
+subsystem = "backend"
+member = "DeltaTracker introduction"
+since = "1.20.5"
+kind = "unverified"
+value = "the exact MC version `DeltaTracker` was introduced is not read from a changelog (strongly associated with 1.20.5/1.21)"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.coreshader-callback"
+subsystem = "backend"
+member = "CoreShaderRegistrationCallback"
+loader = "fabric"
+since = "1.21.5"
+kind = "unverified"
+value = "whether it still exists in Fabric API for 1.21.5+/26.x; the modern path is `RenderPipelines.register(…)` from a classloaded constant"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.registershaders"
+subsystem = "backend"
+member = "RegisterShadersEvent"
+loader = "neoforge"
+since = "1.21.5"
+kind = "unverified"
+value = "presumably gone with the shader JSONs, not confirmed; `RegisterRenderPipelinesEvent` is confirmed"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.readback"
+subsystem = "backend"
+member = "readback ergonomics"
+since = "26.1"
+kind = "unverified"
+value = "the primitives are confirmed; an ergonomic screenshot/readback wrapper for 26.x is not"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.vk-version"
+subsystem = "backend"
+member = "Vulkan minimum version"
+since = "26.2"
+kind = "unverified"
+value = "wiki/changelog says Vulkan 1.2 + dynamic rendering + push descriptors; press summarising minecraft.net says Vulkan 1.3 and 2 GB VRAM. Trust 1.2 for backend capability; treat 1.3/VRAM as the marketing supported configuration"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.render-thread"
+subsystem = "backend"
+member = "dedicated render thread"
+since = "26.2"
+kind = "unverified"
+value = "press calls the Vulkan renderer multi-threaded and Mojang states a dedicated render thread as a goal; no Mojang statement confirms it ships"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.f3-pie"
+subsystem = "backend"
+member = "F3 profiler pie chart"
+since = "26.1"
+kind = "unverified"
+value = "absent from current NeoForge profiler docs; its fate in the 26.4 F3 redesign was not checked"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.random-revert"
+subsystem = "backend"
+member = "random backend revert"
+since = "26.4"
+kind = "unverified"
+value = "snapshot-7 notes say the random default \"will be reverted\"; snapshot-8 notes are silent. Treat it as random until a note says otherwise"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.iris-vulkan"
+subsystem = "backend"
+member = "Iris Vulkan plans"
+since = "26.2"
+kind = "unverified"
+value = "only the open feature request #3416 and an issue-thread mention; no maintainer statement or roadmap"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.sodium-breaks"
+subsystem = "backend"
+member = "Sodium 0.9.3 breaks list"
+since = "26.3"
+kind = "unverified"
+value = "the exact `breaks` entries were not extracted from the jar"
+conf = "★"
+
+[[row]]
+id = "backend.unverified.rendersystem-removal"
+subsystem = "backend"
+member = "RenderSystem setter removal versions"
+since = "1.21.5"
+until = "26.1"
+kind = "unverified"
+value = "the exact version each legacy setter (`enableBlend`, `setShaderColor`, …) was removed; the 1.21.5 mass-removal list is verified and all are absent by 26.1"
+conf = "★"

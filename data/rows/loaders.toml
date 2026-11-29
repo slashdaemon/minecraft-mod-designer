@@ -1,0 +1,1368 @@
+# Per-loader client UI hooks: HUD, screen events, keybinds, config screens, metadata, client safety.
+# Source: the old references/loader-hooks.md (2026-11-11 refresh): Fabric API / NeoForge / Forge branch
+# source and javadoc (★★★), release notes and primers (★★). Loader-only versions are in `note`.
+
+# ======================================================================= HUD: Fabric
+
+[[row]]
+id = "hud.fabric.register.hudrendercallback-float"
+subsystem = "hud"
+member = "HUD registration"
+loader = "fabric"
+since = "1.20.1"
+until = "1.20.5"
+value = "`HudRenderCallback.EVENT.register((GuiGraphics g, float partialTick) -> …)`"
+conf = "★★★"
+note = "float confirmed on 1.20.1; the float → DeltaTracker switch point is unpinned"
+symbols = ["HudRenderCallback"]
+
+[[row]]
+id = "hud.fabric.register.hudrendercallback-delta"
+subsystem = "hud"
+member = "HUD registration"
+loader = "fabric"
+since = "1.20.5"
+until = "1.21.5"
+value = "`HudRenderCallback.EVENT.register((GuiGraphics g, DeltaTracker dt) -> …)`"
+conf = "★★"
+note = "DeltaTracker confirmed by 1.21.7; start of this form assumed at 1.20.5"
+symbols = ["HudRenderCallback"]
+
+[[row]]
+id = "hud.fabric.register.layered"
+subsystem = "hud"
+member = "HUD registration"
+loader = "fabric"
+since = "1.21.5"
+until = "1.21.6"
+value = "`HudLayerRegistrationCallback.EVENT.register(drawer -> drawer.attachLayerAfter(IdentifiedLayer.MISC_OVERLAYS, id, layer))`, `drawer` being a `LayeredDrawerWrapper`; `HudRenderCallback` deprecated"
+conf = "★★★"
+note = "fabric-api 0.116.0+1.21.5"
+symbols = ["HudLayerRegistrationCallback", "IdentifiedLayer"]
+
+[[row]]
+id = "hud.fabric.hudrendercallback.deprecated"
+subsystem = "hud"
+member = "HudRenderCallback (legacy)"
+loader = "fabric"
+since = "1.21.5"
+until = "26.1"
+value = "deprecated but present; removed at 26.1"
+conf = "★★★"
+symbols = ["HudRenderCallback"]
+
+[[row]]
+id = "hud.fabric.register.registry"
+subsystem = "hud"
+member = "HUD registration"
+loader = "fabric"
+since = "1.21.6"
+value = "`HudElementRegistry` (`net.fabricmc.fabric.api.client.rendering.v1.hud`): `addFirst(id, element)`, `addLast(id, element)`, `attachElementBefore(beforeThis, id, element)`, `attachElementAfter(afterThis, id, element)`, `removeElement(id)`, `replaceElement(id, Function<HudElement, HudElement> replacer)`"
+conf = "★★★"
+symbols = ["HudElementRegistry", "HudElement", "VanillaHudElements"]
+
+[[row]]
+id = "hud.fabric.registry.ids-rl"
+subsystem = "hud"
+member = "HudElementRegistry ids"
+loader = "fabric"
+since = "1.21.6"
+until = "1.21.11"
+value = "`ResourceLocation`"
+conf = "★★"
+
+[[row]]
+id = "hud.fabric.registry.ids-identifier"
+subsystem = "hud"
+member = "HudElementRegistry ids"
+loader = "fabric"
+since = "1.21.11"
+value = "`Identifier`"
+conf = "★★★"
+
+[[row]]
+id = "hud.fabric.hudelement.render"
+subsystem = "hud"
+member = "HudElement method"
+loader = "fabric"
+since = "1.21.6"
+until = "26.1"
+value = "`void render(GuiGraphics, DeltaTracker)`"
+conf = "★★★"
+symbols = ["HudElement"]
+
+[[row]]
+id = "hud.fabric.hudelement.extract2"
+subsystem = "hud"
+member = "HudElement method"
+loader = "fabric"
+since = "26.1"
+until = "26.4"
+value = "`void extractRenderState(GuiGraphicsExtractor, DeltaTracker)`"
+conf = "★★★"
+symbols = ["HudElement"]
+
+[[row]]
+id = "hud.fabric.hudelement.extract1"
+subsystem = "hud"
+member = "HudElement method"
+loader = "fabric"
+since = "26.4"
+value = "`interface HudElement extends Updatable`: `void extractRenderState(GuiGraphicsExtractor)` + `default void update(DeltaTracker)`, called once per frame even while hidden; read mouse/tick from the extractor"
+conf = "★★★"
+note = "Fabric API 0.166.2+26.4, fabric-rendering-v1 29.x; a 26.3 lambda no longer compiles"
+symbols = ["HudElement"]
+
+[[row]]
+id = "hud.fabric.register.code.1206"
+subsystem = "hud"
+member = "Register a HUD element"
+loader = "fabric"
+since = "1.21.6"
+until = "26.4"
+code = '''
+HudElementRegistry.addLast(id, (graphics, deltaTracker) -> { /* draw */ });
+// addFirst/addLast inherit NO render condition: check minecraft.options.hideGui yourself'''
+conf = "★★★"
+symbols = ["HudElementRegistry"]
+
+[[row]]
+id = "hud.fabric.register.code.264"
+subsystem = "hud"
+member = "Register a HUD element"
+loader = "fabric"
+since = "26.4"
+code = '''
+HudElementRegistry.addLast(id, graphics -> { /* pure state getter: graphics.mouseX(), graphics.deltaTracker() */ });'''
+conf = "★★★"
+note = "26.4 snapshots"
+symbols = ["HudElementRegistry"]
+
+[[row]]
+id = "hud.fabric.registry.condition-trap"
+subsystem = "hud"
+member = "Render-condition inheritance"
+loader = "fabric"
+kind = "gotcha"
+silent = true
+since = "1.21.6"
+value = "`attachElementBefore/After` and `replaceElement` inherit the anchor's render condition (every vanilla element except `SLEEP` hides on F1); `addFirst`/`addLast` inherit none, so they keep drawing with the HUD hidden unless you check `hideGui`"
+conf = "★★★"
+
+[[row]]
+id = "hud.fabric.vanilla-elements.262"
+subsystem = "hud"
+member = "VanillaHudElements draw order (bottom → top)"
+loader = "fabric"
+since = "26.2"
+until = "26.3"
+value = "MISC_OVERLAYS, CROSSHAIR, SPECTATOR_MENU, HOTBAR, ARMOR_BAR, HEALTH_BAR, FOOD_BAR, AIR_BAR, MOUNT_HEALTH, INFO_BAR, EXPERIENCE_LEVEL, HELD_ITEM_TOOLTIP, SPECTATOR_TOOLTIP, MOB_EFFECTS, BOSS_BAR, SLEEP, DEMO_TIMER, SCOREBOARD, OVERLAY_MESSAGE, TITLE_AND_SUBTITLE, CHAT, PLAYER_LIST, SUBTITLES"
+conf = "★★★"
+note = "INFO_BAR = experience or locator or jump bar; SUBTITLES = sound subtitles"
+
+[[row]]
+id = "hud.fabric.vanilla-elements.263"
+subsystem = "hud"
+member = "VanillaHudElements draw order (bottom → top)"
+loader = "fabric"
+since = "26.3"
+until = "26.4"
+value = "as 26.2, plus `INFO_BAR_FOREGROUND` directly after `EXPERIENCE_LEVEL` (draws on top of the info bar)"
+conf = "★★★"
+note = "fabric-api 0.165.0"
+symbols = ["VanillaHudElements.INFO_BAR_FOREGROUND"]
+
+[[row]]
+id = "hud.fabric.vanilla-elements.264"
+subsystem = "hud"
+member = "VanillaHudElements draw order (bottom → top)"
+loader = "fabric"
+since = "26.4"
+silent = true
+value = "MISC_OVERLAYS, CROSSHAIR, ARMOR_BAR, HEALTH_BAR, FOOD_BAR, AIR_BAR, MOUNT_HEALTH, INFO_BAR, EXPERIENCE_LEVEL, INFO_BAR_FOREGROUND, SPECTATOR_MENU, HOTBAR, HELD_ITEM_TOOLTIP, … (rest as 26.3): hotbar and spectator menu now draw after the status bars, so anything attached around `HOTBAR` changes z-order"
+conf = "★★★"
+note = "26.4 snapshots; vanilla-driven or Fabric choice not traced"
+symbols = ["VanillaHudElements.INFO_BAR_FOREGROUND"]
+
+[[row]]
+id = "hud.fabric.status-bar-height.263"
+subsystem = "hud"
+member = "HudStatusBarHeightRegistry"
+loader = "fabric"
+since = "26.3"
+value = "`addLeft/addRight/getHeight` plus `replaceLeft`, `replaceRight`, `getElementHeight`"
+conf = "★★★"
+note = "fabric-api 0.163.0 extension; base registry since mid-2025"
+symbols = ["HudStatusBarHeightRegistry.replaceLeft"]
+
+[[row]]
+id = "hud.fabric.title-events"
+subsystem = "hud"
+member = "Title/subtitle events"
+loader = "fabric"
+since = "26.3"
+value = "`ClientReceiveMessageEvents.ALLOW_TITLE / MODIFY_TITLE / TITLE / TITLE_CANCELED / ALLOW_SUBTITLE / MODIFY_SUBTITLE / SUBTITLE …`: restyle or suppress titles without a mixin"
+conf = "★★★"
+note = "fabric-api 0.166.0"
+symbols = ["ClientReceiveMessageEvents.ALLOW_TITLE"]
+
+[[row]]
+id = "hud.fabric.misc-hooks.26"
+subsystem = "hud"
+member = "Other Fabric UI hooks"
+loader = "fabric"
+since = "26.1"
+value = "`AdvancementRenderer.registerIcon/Frame/Background`; `PictureInPictureRendererRegistry` public ctor deprecated for removal (0.166.0)"
+conf = "★★★"
+symbols = ["AdvancementRenderer"]
+
+[[row]]
+id = "hud.fabric.tooltip-provider-getter"
+subsystem = "hud"
+member = "ItemComponentTooltipProviderRegistry"
+loader = "fabric"
+kind = "change"
+since = "26.3"
+value = "add* methods gain `TooltipProvider.Getter` overloads (fabric-api 0.160.6)"
+conf = "★★★"
+
+[[row]]
+id = "hud.fabric.vanilla-elements.older"
+subsystem = "hud"
+member = "VanillaHudElements lists before 26.2"
+loader = "fabric"
+kind = "unverified"
+since = "1.21.6"
+until = "26.2"
+value = "constant list not read directly on 1.21.6–26.1; read the file on your target branch"
+conf = "★"
+
+[[row]]
+id = "hud.fabric.layered-removal"
+subsystem = "hud"
+member = "HudLayerRegistrationCallback removal"
+loader = "fabric"
+kind = "unverified"
+since = "1.21.6"
+until = "1.21.7"
+value = "hard-removed at 1.21.6 or deprecated first is not confirmed; treat 1.21.5 as its only usable version"
+conf = "★"
+
+[[row]]
+id = "hud.fabric.callback-delta-boundary"
+subsystem = "hud"
+member = "HudRenderCallback float → DeltaTracker"
+loader = "fabric"
+kind = "unverified"
+since = "1.20.2"
+until = "1.21.7"
+value = "exact version of the second-parameter switch not read (float at 1.20.1, DeltaTracker at 1.21.7)"
+conf = "★"
+
+# ======================================================================= HUD: NeoForge
+
+[[row]]
+id = "hud.neoforge.1201-runtime"
+subsystem = "hud"
+member = "NeoForge on 1.20.1"
+loader = "neoforge"
+since = "1.20.1"
+until = "1.20.2"
+value = "no NeoForge line of its own: `net.neoforged:forge:1.20.1-47.1.106` is a Forge 47.1 fork that loads Forge jars using only the ≤47.1.3 API; target MinecraftForge 47.x and use the Forge hooks"
+conf = "★★★"
+note = "matches minecraft-mod-expert band A"
+
+[[row]]
+id = "hud.neoforge.overlays"
+subsystem = "hud"
+member = "HUD registration"
+loader = "neoforge"
+since = "1.20.2"
+until = "1.20.5"
+value = "`RegisterGuiOverlaysEvent` + `IGuiOverlay` + `VanillaGuiOverlay` (mod bus); intercept with `RenderGuiOverlayEvent.Pre/Post`"
+conf = "★★★"
+symbols = ["RegisterGuiOverlaysEvent", "IGuiOverlay", "VanillaGuiOverlay", "RenderGuiOverlayEvent"]
+
+[[row]]
+id = "hud.neoforge.layers"
+subsystem = "hud"
+member = "HUD registration"
+loader = "neoforge"
+since = "1.20.5"
+until = "26.4"
+value = "`RegisterGuiLayersEvent` (`registerBelowAll/registerBelow/registerAbove/registerAboveAll`) + `GuiLayer` + `VanillaGuiLayers` (mod bus, client only, not cancellable); intercept with `RenderGuiLayerEvent.Pre/Post` (game bus)"
+conf = "★★★"
+note = "NF 20.5; unchanged 26.2 → 26.3"
+symbols = ["RegisterGuiLayersEvent", "VanillaGuiLayers", "RenderGuiLayerEvent", "GuiLayer"]
+
+[[row]]
+id = "hud.neoforge.layers.replace-wrap"
+subsystem = "hud"
+member = "replaceLayer / wrapLayer"
+loader = "neoforge"
+since = "1.21.6"
+until = "26.4"
+value = "`replaceLayer(Identifier, GuiLayer)` (throws if absent), `wrapLayer(Identifier, UnaryOperator<GuiLayer>)`"
+conf = "★★"
+note = "landed after 1.21.5, exact version unpinned; read on 26.2.x"
+symbols = ["replaceLayer", "wrapLayer"]
+
+[[row]]
+id = "hud.neoforge.guilayer.render"
+subsystem = "hud"
+member = "GuiLayer method"
+loader = "neoforge"
+since = "1.20.5"
+until = "26.1"
+value = "`render(GuiGraphics, DeltaTracker)`"
+conf = "★★★"
+
+[[row]]
+id = "hud.neoforge.guilayer.extractor"
+subsystem = "hud"
+member = "GuiLayer method"
+loader = "neoforge"
+since = "26.1"
+until = "26.4"
+value = "`render(GuiGraphicsExtractor, DeltaTracker)`"
+conf = "★★★"
+
+[[row]]
+id = "hud.neoforge.vanilla-layers.1211"
+subsystem = "hud"
+member = "VanillaGuiLayers notable constants"
+loader = "neoforge"
+since = "1.21"
+until = "1.21.2"
+value = "includes `JUMP_METER`, `EXPERIENCE_BAR`, `DEBUG_OVERLAY`, `SAVING_INDICATOR`"
+conf = "★★★"
+note = "read on the 1.21.1 branch"
+symbols = ["VanillaGuiLayers.JUMP_METER", "VanillaGuiLayers.EXPERIENCE_BAR"]
+
+[[row]]
+id = "hud.neoforge.vanilla-layers.12111"
+subsystem = "hud"
+member = "VanillaGuiLayers notable constants"
+loader = "neoforge"
+since = "1.21.11"
+until = "26.4"
+value = "drops `JUMP_METER`, `EXPERIENCE_BAR`, `DEBUG_OVERLAY`, `SAVING_INDICATOR`; adds `AFTER_CAMERA_DECORATIONS`, `CONTEXTUAL_INFO_BAR_BACKGROUND`, `CONTEXTUAL_INFO_BAR`, `EFFECTS`, `SPECTATOR_TOOLTIP`"
+conf = "★★★"
+note = "read on 1.21.11; 26.2/26.3 unchanged"
+symbols = ["VanillaGuiLayers.CONTEXTUAL_INFO_BAR"]
+
+[[row]]
+id = "hud.neoforge.vanilla-layers.gap"
+subsystem = "hud"
+member = "VanillaGuiLayers lists on other bands"
+loader = "neoforge"
+kind = "unverified"
+since = "1.21.2"
+until = "1.21.11"
+value = "constant lists differ materially between 1.21.1 and 1.21.11 and were not read in between; read the file on your exact branch"
+conf = "★"
+
+[[row]]
+id = "hud.neoforge.customize-overlay"
+subsystem = "hud"
+member = "CustomizeGuiOverlayEvent"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+value = "survives with `BossEventProgress` (cancellable) and `Chat` (non-cancellable; `get/setPosX/PosY`)"
+conf = "★★★"
+
+[[row]]
+id = "hud.neoforge.264-none"
+subsystem = "hud"
+member = "NeoForge availability"
+loader = "neoforge"
+since = "26.4"
+value = "no NeoForge 26.4 build or branch (releases maven has no `26.4*`; primer is draft PR neoforged/.github #51)"
+conf = "★★★"
+
+[[row]]
+id = "hud.neoforge.264-unknown"
+subsystem = "hud"
+member = "NeoForge 26.4 hooks"
+loader = "neoforge"
+kind = "unverified"
+since = "26.4"
+value = "HUD, screen-event and menu-screen hooks against vanilla 26.4's `MENU_SCREEN` registry and `Updatable` split are unknown (draft primer only)"
+conf = "★"
+
+# ======================================================================= HUD: Forge
+
+[[row]]
+id = "hud.forge.overlays"
+subsystem = "hud"
+member = "HUD registration"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "`RegisterGuiOverlaysEvent` (mod bus) + `IGuiOverlay.render(ForgeGui, GuiGraphics, float partialTick, int w, int h)`; your id is a bare `String`, the anchor a `ResourceLocation` from `VanillaGuiOverlay.<X>.id()`; hide with `RenderGuiOverlayEvent.Pre` comparing `.type()`"
+conf = "★★★"
+note = "branch 1.20.1; Forge 1.20.2–1.20.4 exists but is EOL, target 1.20.1"
+symbols = ["RegisterGuiOverlaysEvent", "IGuiOverlay", "VanillaGuiOverlay", "ForgeGui", "RenderGuiOverlayEvent"]
+
+[[row]]
+id = "hud.forge.overlays.removed"
+subsystem = "hud"
+member = "Forge overlay API removed"
+loader = "forge"
+kind = "change"
+since = "1.20.5"
+value = "`RegisterGuiOverlaysEvent`/`IGuiOverlay`/`VanillaGuiOverlay`/`ForgeGui` deleted (Mojang's layered draw replaced them)"
+conf = "★★★"
+
+[[row]]
+id = "hud.forge.leftheight"
+subsystem = "hud"
+member = "ForgeGui stacked height"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "public mutable `leftHeight` / `rightHeight`, both start at 39; increment them when you draw a bar so stacks don't overlap"
+conf = "★★★"
+symbols = ["ForgeGui"]
+
+[[row]]
+id = "hud.forge.26"
+subsystem = "hud"
+member = "HUD registration (don't target)"
+loader = "forge"
+since = "26.3"
+until = "26.4"
+value = "record event `AddGuiOverlayLayersEvent(ForgeLayeredDraw getLayeredDraw)` on `AddGuiOverlayLayersEvent.BUS`; layer = `ForgeLayer.extract(GuiGraphicsExtractor, DeltaTracker)`; `RegisterGuiOverlaysEvent` source is commented out"
+conf = "★★★"
+note = "Forge 66.1.5; a third HUD API, see loaders/forge.md"
+symbols = ["AddGuiOverlayLayersEvent", "ForgeLayeredDraw"]
+
+[[row]]
+id = "hud.forge.26-earlier"
+subsystem = "hud"
+member = "Forge 26.1/26.2 HUD API"
+loader = "forge"
+kind = "unverified"
+since = "26.1"
+until = "26.3"
+value = "Forge builds exist (26.1.2 = 64.1.6, 26.2 = 65.1.6); their HUD API was not read. Don't target Forge 26.x"
+conf = "★"
+
+[[row]]
+id = "hud.vanilla.f3-redesign"
+subsystem = "hud"
+member = "F3 debug overlay"
+kind = "gotcha"
+since = "26.4"
+value = "redesigned into groups/facts/columns with a client registry of entries; `DebugScreenOverlay` mixins break (and already collide with BetterF3)"
+conf = "★★★"
+note = "26.4 snapshots"
+
+# ======================================================================= Screen events: Fabric
+
+[[row]]
+id = "screenevent.fabric.render"
+subsystem = "screen-event"
+member = "ScreenEvents draw hooks"
+loader = "fabric"
+since = "1.20.1"
+until = "26.1"
+value = "`static Event<BeforeRender> beforeRender(Screen)` / `static Event<AfterRender> afterRender(Screen)`: `(Screen, GuiGraphics, int mX, int mY, float tickDelta)`"
+conf = "★★★"
+symbols = ["ScreenEvents.beforeRender", "ScreenEvents.afterRender"]
+
+[[row]]
+id = "screenevent.fabric.extract"
+subsystem = "screen-event"
+member = "ScreenEvents draw hooks"
+loader = "fabric"
+since = "26.1"
+until = "26.4"
+value = "`Event<BeforeExtract> beforeExtract(Screen)`, **new** `Event<AfterBackground> afterBackground(Screen)` (between background and content), **new** `Event<AfterForeground> afterForeground(Screen)` (after content, before tooltips), `Event<AfterExtract> afterExtract(Screen)`: `(Screen, GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+note = "26.3: fabric-screen-api-v1 5.2.4, same signatures"
+symbols = ["ScreenEvents.beforeExtract", "ScreenEvents.afterExtract", "ScreenEvents.afterBackground", "ScreenEvents.afterForeground"]
+
+[[row]]
+id = "screenevent.fabric.extract.264"
+subsystem = "screen-event"
+member = "ScreenEvents draw hooks"
+loader = "fabric"
+since = "26.4"
+value = "`beforeExtract`, `afterBackground`, `afterForeground`, `afterExtract`: `(Screen, GuiGraphicsExtractor)`; mouse and tick come from the extractor"
+conf = "★★★"
+note = "fabric-screen-api-v1 6.0.x (breaking major); tick/init/remove hooks unchanged"
+symbols = ["ScreenEvents.beforeExtract", "ScreenEvents.afterExtract", "ScreenEvents.afterBackground", "ScreenEvents.afterForeground"]
+
+[[row]]
+id = "screenevent.fabric.screens-helper.old"
+subsystem = "screen-event"
+member = "Screens helper"
+loader = "fabric"
+since = "1.20.1"
+until = "26.1"
+value = "`getButtons(Screen)`, `getTextRenderer(Screen)` (deprecated), `getClient(Screen)`"
+conf = "★★★"
+symbols = ["Screens.getButtons"]
+
+[[row]]
+id = "screenevent.fabric.screens-helper.new"
+subsystem = "screen-event"
+member = "Screens helper"
+loader = "fabric"
+since = "26.1"
+value = "`getWidgets(Screen)` (live list, the supported mutation point), `getFont(Screen)` (deprecated: use `Screen#getFont()`), `getMinecraft(Screen)`"
+conf = "★★★"
+symbols = ["Screens.getWidgets"]
+
+[[row]]
+id = "screenevent.fabric.add-widget.code"
+subsystem = "screen-event"
+member = "Add a button to a vanilla screen"
+loader = "fabric"
+since = "26.1"
+code = '''
+ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+    if (screen instanceof TitleScreen) {
+        Screens.getWidgets(screen).add(Button.builder(Component.literal("Hi"), b -> {})
+            .bounds(w / 2 - 100, h / 4 + 96, 200, 20).build());
+    }
+});'''
+conf = "★★★"
+note = "before 26.1 the same with `Screens.getButtons`"
+symbols = ["Screens.getWidgets"]
+
+[[row]]
+id = "screenevent.fabric.mouse.events"
+subsystem = "screen-event"
+member = "ScreenMouseEvents"
+loader = "fabric"
+since = "1.21.9"
+before = "loose coordinate/button params, `void` callbacks"
+value = "event objects: `boolean allowMouseClick(Screen, MouseButtonEvent)`, `void beforeMouseClick(…)`, `boolean afterMouseClick(Screen, MouseButtonEvent, boolean handled)`; `allowMouseScroll(Screen, double, double, double dx, double dy)`"
+conf = "★★★"
+symbols = ["MouseButtonEvent"]
+
+[[row]]
+id = "screenevent.fabric.keyboard.keyevent"
+subsystem = "screen-event"
+member = "ScreenKeyboardEvents key press/release"
+loader = "fabric"
+since = "1.21.9"
+value = "`allow/before/afterKeyPress`, `…KeyRelease` taking `KeyEvent`"
+conf = "★★"
+
+[[row]]
+id = "screenevent.fabric.keyboard.chartype"
+subsystem = "screen-event"
+member = "ScreenKeyboardEvents char typing"
+loader = "fabric"
+since = "26.2"
+value = "`allow/before/afterCharType` with `CharacterEvent` (9 accessors total); unchanged on 26.3 and 26.4"
+conf = "★★★"
+symbols = ["ScreenKeyboardEvents.allowCharType"]
+
+[[row]]
+id = "screenevent.fabric.keyboard.sdl"
+subsystem = "screen-event"
+member = "Comparing keys in ScreenKeyboardEvents"
+loader = "fabric"
+since = "26.3"
+silent = true
+value = "the `KeyEvent` now carries SDL scancode/keycode/modifiers (the javadoc moved from `GLFW.GLFW_KEY_Q` / `GLFW_MOUSE_BUTTON_1` to `InputConstants.KEY_Q` / `MOD_SHIFT` / `MOUSE_BUTTON_LEFT`): compare against `InputConstants.*`, never GLFW ints"
+conf = "★★★"
+
+# ======================================================================= Screen events: NeoForge / Forge
+
+[[row]]
+id = "screenevent.neoforge.background.old"
+subsystem = "screen-event"
+member = "draw under the widgets"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.2"
+value = "`ScreenEvent.BackgroundRendered(Screen, GuiGraphics)` (top-level nested, not under `Render`)"
+conf = "★★"
+note = "confirmed at 1.21.1; rename point unpinned (21.9 or 26.1 candidates)"
+symbols = ["ScreenEvent.BackgroundRendered"]
+
+[[row]]
+id = "screenevent.neoforge.background.new"
+subsystem = "screen-event"
+member = "draw under the widgets"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+value = "`ScreenEvent.Render.Background(Screen, GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["ScreenEvent.Render.Background"]
+
+[[row]]
+id = "screenevent.neoforge.foreground"
+subsystem = "screen-event"
+member = "draw after contents, before tooltips"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+before = "(none)"
+value = "**new** `ScreenEvent.Render.Foreground(Screen, GuiGraphicsExtractor, int, int, float)`"
+conf = "★★★"
+symbols = ["ScreenEvent.Render.Foreground"]
+
+[[row]]
+id = "screenevent.neoforge.render"
+subsystem = "screen-event"
+member = "Render.Pre / Render.Post"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.2"
+value = "`(Screen, GuiGraphics, int mX, int mY, float partialTick)`; `Pre` cancellable"
+conf = "★★★"
+
+[[row]]
+id = "screenevent.neoforge.input.ints"
+subsystem = "screen-event"
+member = "input events"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.2"
+value = "`MouseButtonPressed.Pre(Screen, double, double, int)` / `.Post(…, boolean handled)` → `wasHandled()`; `KeyPressed.Pre/.Post(Screen, int keyCode, int scanCode, int modifiers)`; `CharacterTyped.Pre/.Post(Screen, char, int)`"
+conf = "★★"
+note = "documented as the 1.20.2–1.21.11 shape"
+
+[[row]]
+id = "screenevent.neoforge.input.objects"
+subsystem = "screen-event"
+member = "input events"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+value = "event objects: `MouseButtonPressed.Pre(Screen, MouseButtonEvent, boolean doubleClick)`, `KeyPressed.Pre(Screen, KeyEvent)`, `CharacterTyped.Pre(Screen, CharacterEvent)`; `MouseButtonPressed/Released.Post` gain `Result { FORCE_HANDLED, DEFAULT, FORCE_UNHANDLED }`; `MouseScrolled` has `getScrollDeltaX()` / `getScrollDeltaY()`"
+conf = "★★★"
+
+[[row]]
+id = "screenevent.neoforge.input.gap"
+subsystem = "screen-event"
+member = "NeoForge ScreenEvent input form on 1.21.9–26.1"
+loader = "neoforge"
+kind = "unverified"
+since = "1.21.9"
+until = "26.2"
+value = "vanilla moved to event objects at 1.21.9; whether NeoForge's `ScreenEvent` input events took them before 26.2 was not read"
+conf = "★"
+
+[[row]]
+id = "screenevent.neoforge.background.gap"
+subsystem = "screen-event"
+member = "BackgroundRendered → Render.Background"
+loader = "neoforge"
+kind = "unverified"
+since = "1.21.9"
+until = "26.2"
+value = "exact NeoForge version of the rename not read"
+conf = "★"
+
+[[row]]
+id = "screenevent.neoforge.preedit"
+subsystem = "screen-event"
+member = "ScreenEvent.Preedit.Pre/.Post"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+value = "IME composition events, so overlay text fields (e.g. a recipe viewer's search) take IME text without a `KeyboardHandler` mixin"
+conf = "★★★"
+note = "PR #3410"
+symbols = ["ScreenEvent.Preedit"]
+
+[[row]]
+id = "screenevent.neoforge.keygetters.old"
+subsystem = "screen-event"
+member = "KeyPressed/KeyReleased key getters"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.3"
+value = "`getKeyCode()`, `getScanCode()` (also `InputEvent.Key.getScanCode()`)"
+conf = "★★★"
+symbols = ["getScanCode", "getKeyCode"]
+
+[[row]]
+id = "screenevent.neoforge.keygetters.263"
+subsystem = "screen-event"
+member = "KeyPressed/KeyReleased key getters"
+loader = "neoforge"
+since = "26.3"
+until = "26.4"
+silent = true
+value = "`getKey()` (SDL scancode, physical, what `KeyMapping` binds; the old key-code slot) and `getKeycode()` (SDL keycode, layout-dependent); `InputEvent.Key.getKeycode()`. The names swap meaning, so a mechanical rename compiles and reads the wrong value"
+conf = "★★★"
+symbols = ["getKeycode"]
+
+[[row]]
+id = "screenevent.neoforge.label-color"
+subsystem = "screen-event"
+member = "AbstractWidget label color (NeoForge patch)"
+loader = "neoforge"
+since = "26.3"
+until = "26.4"
+before = "`getFGColor()`"
+value = "`getLabelTextColor()`, `TextColor`-based; touches `ExtendedButton`, `UnicodeGlyphButton`"
+conf = "★★★"
+note = "PR #3063"
+symbols = ["getLabelTextColor"]
+
+[[row]]
+id = "screenevent.neoforge.label-color.old"
+subsystem = "screen-event"
+member = "AbstractWidget label color (NeoForge patch)"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.3"
+value = "`getFGColor()`"
+conf = "★★"
+symbols = ["getFGColor"]
+
+[[row]]
+id = "screenevent.neoforge.263-deprecations"
+subsystem = "screen-event"
+member = "NeoForge 26.3 deprecations for removal"
+loader = "neoforge"
+kind = "change"
+since = "26.3"
+value = "`CreativeModeTab` `tabsImage` (#3467), `Font#enableTextTextureLinearFiltering` (#3468)"
+conf = "★★★"
+
+[[row]]
+id = "screenevent.forge.shape"
+subsystem = "screen-event"
+member = "ScreenEvent"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "same shape as NeoForge 1.20.2–1.21.1 (`Init.Pre/Post`, `Render.Pre/Post`, `BackgroundRendered`, `Opening`, `Closing`, mouse/key Pre/Post) with `@Cancelable` instead of `ICancellableEvent` and `MinecraftForge.EVENT_BUS` instead of `NeoForge.EVENT_BUS`"
+conf = "★★★"
+symbols = ["MinecraftForge.EVENT_BUS"]
+
+[[row]]
+id = "screenevent.forge.26"
+subsystem = "screen-event"
+member = "Forge 26.3 (don't target)"
+loader = "forge"
+since = "26.3"
+until = "26.4"
+value = "EventBus 7: per-event `public static final EventBus<X> BUS` / `CancellableEventBus`; `ScreenEvent.Init.Pre/Post`, `BackgroundRendered` (old name kept), `Opening`, `Closing`, mouse/key Pre/Post; PiP via `RegisterPictureInPictureRendererEvent.register(PictureInPictureRenderer<?>)` (an instance); `RegisterClientTooltipComponentFactoriesEvent.BUS`"
+conf = "★★★"
+note = "Forge 66.1.5"
+
+# ======================================================================= Keybindings
+
+[[row]]
+id = "keybind.fabric.register.old"
+subsystem = "keybind"
+member = "register"
+loader = "fabric"
+since = "1.20.1"
+until = "26.1"
+value = "`KeyBindingHelper.registerKeyBinding(KeyMapping)` (module `fabric-key-binding-api-v1`)"
+conf = "★★★"
+symbols = ["KeyBindingHelper"]
+
+[[row]]
+id = "keybind.fabric.register.new"
+subsystem = "keybind"
+member = "register"
+loader = "fabric"
+since = "26.1"
+value = "`KeyMappingHelper.registerKeyMapping(KeyMapping)` (module `fabric-key-mapping-api-v1`; 2.0.8 on 26.3, 2.0.9 on 26.4, signature unchanged; from 26.3 its javadoc example uses `Type.KEYBOARD, InputConstants.KEY_P`)"
+conf = "★★★"
+symbols = ["KeyMappingHelper"]
+
+[[row]]
+id = "keybind.fabric.keybindings-v0"
+subsystem = "keybind"
+member = "fabric-keybindings-v0"
+loader = "fabric"
+kind = "change"
+since = "1.21.6"
+value = "the ancient module is removed"
+conf = "★★"
+
+[[row]]
+id = "keybind.vanilla.category.string"
+subsystem = "keybind"
+member = "KeyMapping category"
+since = "1.20.1"
+until = "1.21.9"
+value = "a `String` (`\"key.categories.<modid>\"`), lang key `key.categories.<modid>`"
+conf = "★★★"
+
+[[row]]
+id = "keybind.vanilla.category.record"
+subsystem = "keybind"
+member = "KeyMapping category"
+since = "1.21.9"
+value = "registered record `KeyMapping.Category` (`KeyMapping.Category.register(id)`, or `KeyMapping.Category.MISC`); lang key `key.category.<ns>.<path>`"
+conf = "★★★"
+symbols = ["KeyMapping.Category"]
+
+[[row]]
+id = "keybind.neoforge.register-category"
+subsystem = "keybind"
+member = "RegisterKeyMappingsEvent"
+loader = "neoforge"
+since = "1.21.9"
+until = "26.4"
+before = "`register(KeyMapping)` only"
+value = "`register(KeyMapping)` + `registerCategory(KeyMapping.Category)` (mod bus, physical client only)"
+conf = "★★★"
+note = "NF 21.9"
+symbols = ["registerCategory"]
+
+[[row]]
+id = "keybind.vanilla.input-type.old"
+subsystem = "keybind"
+member = "InputConstants.Type"
+since = "1.20.1"
+until = "26.3"
+value = "`KEYSYM` (GLFW tokens, recommended; names assume a US layout), `SCANCODE` (layout-specific), `MOUSE`"
+conf = "★★★"
+symbols = ["InputConstants.Type.KEYSYM", "InputConstants.Type.SCANCODE"]
+
+[[row]]
+id = "keybind.vanilla.input-type.sdl"
+subsystem = "keybind"
+member = "InputConstants.Type"
+since = "26.3"
+silent = true
+value = "`KEYBOARD` (SDL scancode = physical position; `KEYSYM` renamed) and `MOUSE`; `SCANCODE` removed. Controls-screen bind labels follow the user's keyboard layout (vanilla `KeyBindsScreen`)"
+conf = "★★★"
+symbols = ["InputConstants.Type.KEYBOARD"]
+
+[[row]]
+id = "keybind.vanilla.key-ints.glfw"
+subsystem = "keybind"
+member = "default key value"
+since = "1.20.1"
+until = "26.3"
+value = "GLFW key codes (`GLFW.GLFW_KEY_G`, or `InputConstants.KEY_G` with the same GLFW value)"
+conf = "★★★"
+symbols = ["GLFW.GLFW_KEY_G", "GLFW"]
+
+[[row]]
+id = "keybind.vanilla.key-ints.sdl"
+subsystem = "keybind"
+member = "default key value"
+since = "26.3"
+silent = true
+value = "SDL scancodes via `InputConstants.KEY_*` (Escape 256 → 41, Space 32 → 44); `GLFW.*` is gone, and a hard-coded GLFW int still compiles and binds a different key"
+conf = "★★★"
+
+[[row]]
+id = "keybind.vanilla.modifiers.sdl"
+subsystem = "keybind"
+member = "modifier masks"
+since = "26.3"
+silent = true
+value = "SDL masks `MOD_SHIFT=3, MOD_CONTROL=192, MOD_ALT=768`: test with `KeyEvent.hasShiftDown()` etc. or `InputConstants.MOD_*`, never GLFW bit values"
+conf = "★★★"
+
+[[row]]
+id = "keybind.forge.ctor"
+subsystem = "keybind"
+member = "KeyMapping with conflict context + modifier"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+code = '''
+new KeyMapping("key.examplemod.open", KeyConflictContext.IN_GAME, KeyModifier.SHIFT,
+    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.examplemod");'''
+conf = "★★★"
+symbols = ["KeyConflictContext", "KeyModifier"]
+
+[[row]]
+id = "keybind.neoforge.ctor.string"
+subsystem = "keybind"
+member = "KeyMapping with conflict context + modifier"
+loader = "neoforge"
+since = "1.20.2"
+until = "1.21.9"
+code = '''
+new KeyMapping("key.examplemod.open", KeyConflictContext.IN_GAME, KeyModifier.SHIFT,
+    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.examplemod");'''
+conf = "★★★"
+note = "NeoForge ≤21.8: String category"
+symbols = ["KeyConflictContext", "KeyModifier"]
+
+[[row]]
+id = "keybind.neoforge.ctor.category"
+subsystem = "keybind"
+member = "KeyMapping with conflict context + modifier"
+loader = "neoforge"
+since = "1.21.9"
+until = "26.3"
+code = '''
+new KeyMapping("key.examplemod.open", KeyConflictContext.UNIVERSAL, KeyModifier.SHIFT,
+    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, KeyMapping.Category.MISC);'''
+conf = "★★★"
+symbols = ["KeyConflictContext", "KeyModifier"]
+
+[[row]]
+id = "keybind.neoforge.ctor.sdl"
+subsystem = "keybind"
+member = "KeyMapping with conflict context + modifier"
+loader = "neoforge"
+since = "26.3"
+until = "26.4"
+code = '''
+new KeyMapping("key.examplemod.open", KeyConflictContext.UNIVERSAL, KeyModifier.SHIFT,
+    InputConstants.Type.KEYBOARD, InputConstants.KEY_G, KeyMapping.Category.MISC);'''
+conf = "★★★"
+symbols = ["KeyConflictContext", "KeyModifier"]
+
+[[row]]
+id = "keybind.fabric.register.code.string"
+subsystem = "keybind"
+member = "Register a key"
+loader = "fabric"
+since = "1.20.1"
+until = "1.21.9"
+code = '''
+OPEN = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+    "key." + MOD_ID + ".open", InputConstants.Type.KEYSYM, InputConstants.KEY_J,
+    "key.categories." + MOD_ID));'''
+conf = "★★"
+symbols = ["KeyBindingHelper"]
+
+[[row]]
+id = "keybind.fabric.register.code.1219"
+subsystem = "keybind"
+member = "Register a key"
+loader = "fabric"
+since = "1.21.9"
+until = "1.21.11"
+code = '''
+private static final KeyMapping.Category CATEGORY =
+    KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "main"));
+OPEN = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+    "key." + MOD_ID + ".open", InputConstants.Type.KEYSYM, InputConstants.KEY_J, CATEGORY));'''
+conf = "★★"
+symbols = ["KeyBindingHelper"]
+
+[[row]]
+id = "keybind.fabric.register.code.12111"
+subsystem = "keybind"
+member = "Register a key"
+loader = "fabric"
+since = "1.21.11"
+until = "26.1"
+code = '''
+private static final KeyMapping.Category CATEGORY =
+    KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+OPEN = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+    "key." + MOD_ID + ".open", InputConstants.Type.KEYSYM, InputConstants.KEY_J, CATEGORY));'''
+conf = "★★"
+symbols = ["KeyBindingHelper"]
+
+[[row]]
+id = "keybind.fabric.register.code.26"
+subsystem = "keybind"
+member = "Register a key"
+loader = "fabric"
+since = "26.1"
+until = "26.3"
+code = '''
+private static final KeyMapping.Category CATEGORY =
+    KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+OPEN = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+    "key." + MOD_ID + ".open", InputConstants.Type.KEYSYM, InputConstants.KEY_J, CATEGORY));'''
+conf = "★★★"
+symbols = ["KeyMappingHelper"]
+
+[[row]]
+id = "keybind.fabric.register.code.263"
+subsystem = "keybind"
+member = "Register a key"
+loader = "fabric"
+since = "26.3"
+code = '''
+private static final KeyMapping.Category CATEGORY =
+    KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+OPEN = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+    "key." + MOD_ID + ".open", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));'''
+conf = "★★★"
+symbols = ["KeyMappingHelper"]
+
+[[row]]
+id = "keybind.neoforge.263-pin"
+subsystem = "keybind"
+member = "NeoForge modifier keybinds"
+loader = "neoforge"
+kind = "gotcha"
+since = "26.3"
+until = "26.4"
+value = "pin NeoForge ≥ 26.3.0.90: keys rebound with a modifier (saved as `key.keyboard.s:SHIFT`) failed to load until after 26.3.0.86 (#3661), so a user's rebinding would not survive a restart. `KeyModifier`/`KeyMappingLookup` now use `InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_LCONTROL …)`, `KEY_LGUI/RGUI` (was SUPER), `InputConstants.isKeyDown(int)`"
+conf = "★★★"
+
+[[row]]
+id = "keybind.neoforge.263-keybindslist"
+subsystem = "keybind"
+member = "KeyBindsList fixes"
+loader = "neoforge"
+kind = "change"
+since = "26.3"
+value = "presses ignored after mouse selection (#3466); ignore next release on a new selection (#3446)"
+conf = "★★★"
+
+[[row]]
+id = "keybind.vanilla.keysym-layout"
+subsystem = "keybind"
+member = "KEYSYM and keyboard layouts"
+kind = "gotcha"
+since = "1.20.1"
+until = "26.3"
+value = "KEYSYM token names assume a US layout: an AZERTY user sees a different physical key"
+conf = "★★★"
+
+# ======================================================================= Config screens and files
+
+[[row]]
+id = "config.neoforge.builtin"
+subsystem = "config"
+member = "built-in config screen"
+loader = "neoforge"
+since = "1.21"
+until = "26.4"
+value = "`container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new)`: opt-in, auto-generates contents from your `ModConfigSpec`s; factory `Screen createScreen(ModContainer, Screen modListScreen)`"
+conf = "★★★"
+note = "NF 21.0"
+symbols = ["IConfigScreenFactory", "ConfigurationScreen"]
+
+[[row]]
+id = "config.neoforge.pre21"
+subsystem = "config"
+member = "NeoForge config screen before 21.0"
+loader = "neoforge"
+kind = "unverified"
+since = "1.20.2"
+until = "1.21"
+value = "no built-in `ConfigurationScreen`; which factory extension point NeoForge 20.2–20.6 used was not read"
+conf = "★"
+
+[[row]]
+id = "config.neoforge.gating.server"
+subsystem = "config"
+member = "ConfigurationScreen gating"
+loader = "neoforge"
+since = "1.21"
+until = "26.3"
+value = "STARTUP/COMMON/CLIENT always editable; SERVER only when playing locally"
+conf = "★★★"
+
+[[row]]
+id = "config.neoforge.gating.synced"
+subsystem = "config"
+member = "ConfigurationScreen gating"
+loader = "neoforge"
+since = "26.3"
+until = "26.4"
+value = "STARTUP/LOCAL/CLIENT always editable; SYNCED only when local (tests `ModConfig.Type.SYNCED`); constructors unchanged"
+conf = "★★★"
+
+[[row]]
+id = "config.neoforge.config-command"
+subsystem = "config"
+member = "/config command"
+loader = "neoforge"
+kind = "change"
+since = "26.3"
+value = "removed (PR #3547): the mods-list button is the only built-in route to the screen"
+conf = "★★★"
+
+[[row]]
+id = "config.forge.factory"
+subsystem = "config"
+member = "config screen entry point"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+code = '''
+ModLoadingContext.get().registerExtensionPoint(
+    ConfigScreenHandler.ConfigScreenFactory.class,
+    () -> new ConfigScreenHandler.ConfigScreenFactory(
+        (mc, prevScreen) -> new MyConfigScreen(prevScreen)));'''
+conf = "★★★"
+note = "no built-in config UI: write the Screen or depend on Configured / Catalogue / Cloth"
+symbols = ["ConfigScreenHandler"]
+
+[[row]]
+id = "config.forge.26"
+subsystem = "config"
+member = "config screen entry point (don't target)"
+loader = "forge"
+since = "26.3"
+until = "26.4"
+value = "`ConfigScreenHandler.ConfigScreenFactory` (`BiFunction<Minecraft, Screen, Screen>` or `Function<Screen, Screen>`), unchanged in shape"
+conf = "★★★"
+symbols = ["ConfigScreenHandler"]
+
+[[row]]
+id = "config.forge.types"
+subsystem = "config"
+member = "config types and files"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "`ForgeConfigSpec` via `ModLoadingContext#registerConfig`; CLIENT / COMMON / SERVER; `-client` `-common` `-server` suffixes"
+conf = "★★★"
+symbols = ["ForgeConfigSpec", "ModConfig.Type.COMMON", "ModConfig.Type.SERVER"]
+
+[[row]]
+id = "config.neoforge.types.old"
+subsystem = "config"
+member = "config types and files"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.3"
+value = "`ModConfigSpec` via `container.registerConfig`; STARTUP / CLIENT / COMMON / SERVER; `-startup` `-client` `-common` `-server`; per-world overrides in `saves/<world>/serverconfig`"
+conf = "★★★"
+symbols = ["ModConfigSpec", "ModConfig.Type.COMMON", "ModConfig.Type.SERVER"]
+
+[[row]]
+id = "config.neoforge.types.263"
+subsystem = "config"
+member = "config types and files"
+loader = "neoforge"
+since = "26.3"
+until = "26.4"
+value = "STARTUP / CLIENT / **LOCAL** (was COMMON) / **SYNCED** (was SERVER); `-local` / `-synced` suffixes; per-world overrides in `syncedconfig`; `ModConfigSpec` uses `GAME(ModConfig.Type.SYNCED)`. Every `registerConfig(COMMON/SERVER, …)` is a compile break"
+conf = "★★★"
+note = "FML 12 (FML PR #436 / NeoForge PR #3384), before stable 26.3.0.76"
+symbols = ["ModConfigSpec", "ModConfig.Type.LOCAL", "ModConfig.Type.SYNCED"]
+
+[[row]]
+id = "config.neoforge.263-migration"
+subsystem = "config"
+member = "existing user config files on 26.3"
+loader = "neoforge"
+kind = "gotcha"
+since = "26.3"
+until = "26.4"
+value = "users' old `-common`/`-server` files are not picked up under the new names unless you migrate them"
+conf = "★"
+
+[[row]]
+id = "config.neoforge.definelist"
+subsystem = "config"
+member = "defineList()"
+loader = "neoforge"
+since = "1.21"
+until = "26.4"
+value = "takes a required extra parameter: the default for a newly added entry (needed so the GUI can add list entries); a compile break when porting from Forge"
+conf = "★★"
+note = "NF 21.0"
+
+[[row]]
+id = "config.neoforge.translation-keys.263"
+subsystem = "config"
+member = "config-section translation keys"
+loader = "neoforge"
+kind = "change"
+since = "26.3"
+value = "updated to match the LOCAL/SYNCED rename (#3574)"
+conf = "★★★"
+
+# ======================================================================= Metadata
+
+[[row]]
+id = "meta.neoforge.modstoml.old"
+subsystem = "metadata"
+member = "mods metadata file"
+loader = "neoforge"
+since = "1.20.2"
+until = "1.20.5"
+value = "`META-INF/mods.toml`"
+conf = "★★"
+
+[[row]]
+id = "meta.neoforge.modstoml.new"
+subsystem = "metadata"
+member = "mods metadata file"
+loader = "neoforge"
+since = "1.20.5"
+until = "26.4"
+value = "`META-INF/neoforge.mods.toml`"
+conf = "★★"
+note = "NF 20.5"
+
+[[row]]
+id = "meta.forge.modstoml"
+subsystem = "metadata"
+member = "mods metadata file"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "`META-INF/mods.toml`"
+conf = "★★"
+
+[[row]]
+id = "meta.neoforge.logo.old"
+subsystem = "metadata"
+member = "mod-list icon"
+loader = "neoforge"
+since = "1.20.2"
+until = "26.2"
+value = "`logoFile = \"logo.png\"` (jar root) + `logoBlur` (GL_LINEAR vs GL_NEAREST: set `false` for pixel art)"
+conf = "★★★"
+symbols = ["logoBlur"]
+
+[[row]]
+id = "meta.forge.logo"
+subsystem = "metadata"
+member = "mod-list icon"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "`logoFile = \"logo.png\"` (jar root) + `logoBlur` (set `false` for pixel art)"
+conf = "★★★"
+symbols = ["logoBlur"]
+
+[[row]]
+id = "meta.neoforge.logo.262"
+subsystem = "metadata"
+member = "mod-list icon"
+loader = "neoforge"
+since = "26.2"
+until = "26.4"
+silent = true
+value = "overhauled mods screen reads `[[mods]]` `iconFile` (square list icon, `<packId>#<path>` allowed), `iconBlur` (default false), `bannerFile` (falls back to `logoFile`), `authors`, `credits`, `displayURL` (→ `modUrl`), `issueTrackerURL`, `licenseURL`; `logoBlur` is no longer read. Ship both `iconFile` and `bannerFile`: `logoFile` alone gives a banner but no list icon. Programmatic: `registerExtensionPoint(ModDisplayInfo.class, …)` (`id, displayName, version, authors, credits, description, license, banner, icon, iconBlur, displayUrl, issuesUrl`)"
+conf = "★★★"
+note = "PR #3073, merged to 26.2.x"
+symbols = ["iconFile", "ModDisplayInfo"]
+
+[[row]]
+id = "meta.neoforge.description-key.262"
+subsystem = "metadata"
+member = "translatable mod description"
+loader = "neoforge"
+since = "26.2"
+until = "26.3"
+value = "`neoforge.screen.mods.info.description.<modid>`, with fallback key `fml.menu.mods.info.description.<modid>`, then the TOML `description`; `displayName` stays literal"
+conf = "★★★"
+
+[[row]]
+id = "meta.neoforge.description-key.263"
+subsystem = "metadata"
+member = "translatable mod description"
+loader = "neoforge"
+since = "26.3"
+until = "26.4"
+silent = true
+value = "`neoforge.screen.mods.info.description.<modid>` only: the `fml.menu.mods.info.description.*` fallback was removed, so rename it if you used it"
+conf = "★★★"
+
+[[row]]
+id = "meta.fabric.modid"
+subsystem = "metadata"
+member = "Fabric API dependency id"
+loader = "fabric"
+since = "26.1"
+before = "`fabric` or `fabric-api`"
+value = "`fabric-api` only: the `fabric` mod id was dropped, so a stale `\"fabric\": \"*\"` dependency hard-fails"
+conf = "★★★"
+
+[[row]]
+id = "meta.fabric.mojmap"
+subsystem = "metadata"
+member = "Fabric API naming"
+loader = "fabric"
+kind = "change"
+since = "26.1"
+value = "Fabric API moves to Mojang names (unobfuscated 26.1): Yarn-era names (`DrawContext`, `MinecraftClient`, `KeyBinding`) are gone from Fabric API too; render hooks become extract hooks"
+conf = "★★★"
+
+[[row]]
+id = "meta.quilt.qfapi"
+subsystem = "metadata"
+member = "Quilt API (QFAPI/QSL)"
+loader = "fabric"
+since = "1.20.1"
+until = "1.20.2"
+value = "last stable QFAPI 7.7.0+0.92.2-1.20.1 / QSL 6.3.0 (provides Fabric API 0.92.2): a Fabric-API mod genuinely works on Quilt here"
+conf = "★★★"
+
+[[row]]
+id = "meta.quilt.none"
+subsystem = "metadata"
+member = "Quilt API (QFAPI/QSL)"
+loader = "fabric"
+since = "1.21"
+value = "no stable QFAPI (1.21 reached only 11.0.0-alpha.3; none for 1.21.1+): treat Quilt as best-effort and untested; QSL/QFAPI/Quilt Mappings retired for 26.1+ (2026-02-03)"
+conf = "★★★"
+
+# ======================================================================= Client-only safety
+
+[[row]]
+id = "client.neoforge.distexecutor"
+subsystem = "client-safety"
+member = "DistExecutor"
+loader = "neoforge"
+since = "1.20.2"
+until = "1.21"
+value = "present (inherited from Forge)"
+conf = "★★"
+symbols = ["DistExecutor"]
+
+[[row]]
+id = "client.neoforge.distexecutor.removed"
+subsystem = "client-safety"
+member = "DistExecutor"
+loader = "neoforge"
+since = "1.21"
+until = "26.4"
+value = "removed in NeoForge 21.0, no replacement: use a separate `@Mod(dist = Dist.CLIENT)` class"
+conf = "★★"
+
+[[row]]
+id = "client.forge.distexecutor"
+subsystem = "client-safety"
+member = "DistExecutor"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "present, and the recommended tool for side-split calls"
+conf = "★★"
+symbols = ["DistExecutor"]
+
+[[row]]
+id = "client.neoforge.dist.old"
+subsystem = "client-safety"
+member = "physical side check"
+loader = "neoforge"
+since = "1.20.2"
+until = "1.21.9"
+value = "`FMLEnvironment.dist`"
+conf = "★★"
+symbols = ["FMLEnvironment.dist"]
+
+[[row]]
+id = "client.neoforge.dist.new"
+subsystem = "client-safety"
+member = "physical side check"
+loader = "neoforge"
+since = "1.21.9"
+until = "26.4"
+value = "`FMLEnvironment.getDist()` / `FMLLoader.getCurrent().getDist()`"
+conf = "★★"
+note = "NF 21.9"
+symbols = ["FMLEnvironment.getDist"]
+
+[[row]]
+id = "client.forge.dist"
+subsystem = "client-safety"
+member = "physical side check"
+loader = "forge"
+since = "1.20.1"
+until = "1.20.5"
+value = "`FMLEnvironment.dist`"
+conf = "★★"
+symbols = ["FMLEnvironment.dist"]

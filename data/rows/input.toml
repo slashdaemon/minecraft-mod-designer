@@ -1,0 +1,474 @@
+# Input and focus (screen-widget-api §6.1–6.5, §10 input rows). Source: javap over the official
+# client jars; 26.3 SDL3 values from the 26.3 jar; 26.4 from 26.4-snapshot-8.
+# Full key/modifier tables: minecraft-mod-expert → api-migration-deltas.md "Input / windowing (26.3 SDL3)".
+
+# ---------------------------------------------------------------- GuiEventListener signatures
+
+[[row]]
+id = "input.mouseclicked.raw"
+subsystem = "input"
+member = "mouseClicked"
+since = "1.20.1"
+until = "1.21.9"
+value = "`mouseClicked(double mouseX, double mouseY, int button)`"
+conf = "★★★"
+
+[[row]]
+id = "input.mouseclicked.event"
+subsystem = "input"
+member = "mouseClicked"
+since = "1.21.9"
+value = "`mouseClicked(MouseButtonEvent, boolean doubleClick)`"
+conf = "★★★"
+symbols = ["MouseButtonEvent"]
+
+[[row]]
+id = "input.mousereleased.raw"
+subsystem = "input"
+member = "mouseReleased"
+since = "1.20.1"
+until = "1.21.9"
+value = "`mouseReleased(double, double, int button)`"
+conf = "★★★"
+
+[[row]]
+id = "input.mousereleased.event"
+subsystem = "input"
+member = "mouseReleased"
+since = "1.21.9"
+value = "`mouseReleased(MouseButtonEvent)`"
+conf = "★★★"
+symbols = ["MouseButtonEvent"]
+
+[[row]]
+id = "input.mousedragged.raw"
+subsystem = "input"
+member = "mouseDragged"
+since = "1.20.1"
+until = "1.21.9"
+value = "`mouseDragged(double, double, int button, double dragX, double dragY)`"
+conf = "★★★"
+
+[[row]]
+id = "input.mousedragged.event"
+subsystem = "input"
+member = "mouseDragged"
+since = "1.21.9"
+value = "`mouseDragged(MouseButtonEvent, double dragX, double dragY)`"
+conf = "★★★"
+symbols = ["MouseButtonEvent"]
+
+[[row]]
+id = "input.mousescrolled.3"
+subsystem = "input"
+member = "mouseScrolled"
+since = "1.20.1"
+until = "1.20.2"
+value = "`mouseScrolled(double mouseX, double mouseY, double delta)` (3 doubles)"
+conf = "★★★"
+
+[[row]]
+id = "input.mousescrolled.4"
+subsystem = "input"
+member = "mouseScrolled"
+since = "1.20.2"
+value = "`mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount)`: horizontal scroll arrived at **1.20.2**, not 1.21; still 4 raw doubles through 26.4-snapshot-8"
+conf = "★★★"
+
+[[row]]
+id = "input.keypressed.raw"
+subsystem = "input"
+member = "keyPressed / keyReleased"
+since = "1.20.1"
+until = "1.21.9"
+value = "`keyPressed(int keyCode, int scanCode, int modifiers)`, `keyReleased(int, int, int)`"
+conf = "★★★"
+
+[[row]]
+id = "input.keypressed.event"
+subsystem = "input"
+member = "keyPressed / keyReleased"
+since = "1.21.9"
+value = "`keyPressed(KeyEvent)`, `keyReleased(KeyEvent)`"
+conf = "★★★"
+symbols = ["KeyEvent"]
+
+[[row]]
+id = "input.chartyped.raw"
+subsystem = "input"
+member = "charTyped"
+since = "1.20.1"
+until = "1.21.9"
+value = "`charTyped(char codePoint, int modifiers)`"
+conf = "★★★"
+
+[[row]]
+id = "input.chartyped.event"
+subsystem = "input"
+member = "charTyped"
+since = "1.21.9"
+value = "`charTyped(CharacterEvent)`"
+conf = "★★★"
+symbols = ["CharacterEvent"]
+
+[[row]]
+id = "input.doubleclick.constant"
+subsystem = "input"
+member = "double-click detection"
+since = "1.20.1"
+until = "1.21.9"
+value = "`GuiEventListener.DOUBLE_CLICK_THRESHOLD_MS = 250L`; consumers time double-clicks themselves"
+conf = "★★★"
+symbols = ["DOUBLE_CLICK_THRESHOLD_MS"]
+
+[[row]]
+id = "input.doubleclick.flag"
+subsystem = "input"
+member = "double-click detection"
+since = "1.21.9"
+value = "the constant is **gone**; the `boolean doubleClick` argument of `mouseClicked(MouseButtonEvent, boolean)` is handed to you"
+conf = "★★★"
+
+[[row]]
+id = "input.take-focus"
+subsystem = "input"
+member = "shouldTakeFocusAfterInteraction"
+since = "1.21.9"
+value = "`+ shouldTakeFocusAfterInteraction()` on `GuiEventListener`"
+conf = "★★★"
+symbols = ["shouldTakeFocusAfterInteraction"]
+
+[[row]]
+id = "input.valid-click-button.int"
+subsystem = "input"
+member = "isValidClickButton"
+since = "1.20.1"
+until = "1.21.9"
+value = "`protected boolean isValidClickButton(int button)`; default: left button only"
+conf = "★★★"
+
+[[row]]
+id = "input.valid-click-button.info"
+subsystem = "input"
+member = "isValidClickButton"
+since = "1.21.9"
+value = "takes `MouseButtonInfo`; default: left button only"
+conf = "★★★"
+symbols = ["MouseButtonInfo"]
+
+[[row]]
+id = "input.arrow-border"
+subsystem = "input"
+member = "getBorderForArrowNavigation"
+since = "1.21.4"
+value = "`+ getBorderForArrowNavigation(ScreenDirection)`; with `getRectangle()` it drives spatial arrow navigation"
+conf = "★★★"
+symbols = ["getBorderForArrowNavigation"]
+
+[[row]]
+id = "input.preedit"
+subsystem = "input"
+member = "IME preedit"
+since = "26.1"
+until = "26.3"
+value = "`+ preeditUpdated(PreeditEvent)` on `GuiEventListener`; `PreeditEvent.createFromCallback(…)`"
+conf = "★★★"
+symbols = ["preeditUpdated", "PreeditEvent"]
+
+[[row]]
+id = "input.preedit.sdl"
+subsystem = "input"
+member = "IME preedit"
+since = "26.3"
+value = "`preeditUpdated(PreeditEvent)`; `PreeditEvent.fromSdlTextEditing(String, int, int)`; SDL hint `SDL_IME_IMPLEMENTED_UI=composition` (the game draws preedit itself via `IMEPreeditOverlay`); candidate rect via `SDL_SetTextInputArea`, scaled by `Window.getPixelDensity()`"
+conf = "★★★"
+symbols = ["preeditUpdated", "PreeditEvent", "IMEPreeditOverlay"]
+
+[[row]]
+id = "input.magical-focus"
+subsystem = "input"
+member = "ContainerEventHandler#magicalSpecialHackyFocus"
+since = "1.20.1"
+until = "1.20.5"
+value = "present"
+conf = "★★★"
+symbols = ["magicalSpecialHackyFocus"]
+
+[[row]]
+id = "input.magical-focus.removed"
+subsystem = "input"
+member = "ContainerEventHandler#magicalSpecialHackyFocus"
+kind = "change"
+since = "1.20.5"
+value = "`magicalSpecialHackyFocus` **removed**"
+conf = "★★★"
+
+# ---------------------------------------------------------------- 26.3 SDL3 input
+
+[[row]]
+id = "input.key-ints.glfw"
+subsystem = "input"
+member = "key ints"
+since = "1.20.1"
+until = "26.3"
+value = "GLFW key codes (ESC 256, Enter 257, Space 32, arrows 262–265); compare against `InputConstants.KEY_*`"
+conf = "★★★"
+
+[[row]]
+id = "input.key-ints.sdl"
+subsystem = "input"
+member = "key ints"
+since = "26.3"
+silent = true
+value = "**SDL scancodes** (ESC 41, Enter 40, Space 44, arrows 79–82); the old 32 is now the \"3\" key. Compare against **`InputConstants.KEY_*`**, never literals"
+conf = "★★★"
+
+[[row]]
+id = "input.keyevent.glfw"
+subsystem = "input"
+member = "KeyEvent accessors"
+since = "1.21.9"
+until = "26.3"
+value = "`key()`, `scancode()` (GLFW values)"
+conf = "★★★"
+symbols = ["KeyEvent"]
+
+[[row]]
+id = "input.keyevent.sdl"
+subsystem = "input"
+member = "KeyEvent accessors"
+since = "26.3"
+until = "26.4"
+value = "`KeyEvent(int key, int keycode, int modifiers)`: **`key()`** = physical SDL scancode (layout-independent, what `KeyMapping` binds); **`keycode()`** = logical SDL keycode (layout-dependent; `scancode()` → `keycode()`); `+ shortcutKey()` on `InputWithModifiers` replaces `getDigit()`/`NOT_DIGIT`. Use `key()` for game controls, `keycode()` for \"the key labelled Z\" text shortcuts"
+conf = "★★★"
+symbols = ["KeyEvent", "shortcutKey"]
+
+[[row]]
+id = "input.keyevent.repeat"
+subsystem = "input"
+member = "KeyEvent accessors"
+since = "26.4"
+value = "as 26.3 plus `boolean repeat` (`repeat()`)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["KeyEvent", "shortcutKey"]
+
+[[row]]
+id = "input.modifiers.glfw"
+subsystem = "input"
+member = "modifier masks"
+since = "1.20.1"
+until = "26.3"
+value = "`SHIFT 1`, `CONTROL 2`, `ALT 4`"
+conf = "★★★"
+
+[[row]]
+id = "input.modifiers.sdl"
+subsystem = "input"
+member = "modifier masks"
+since = "26.3"
+silent = true
+value = "`MOD_SHIFT 3`, `MOD_CONTROL 192`, `MOD_ALT 768` (`SDL_KMOD_*`); old `0x2` now means Right Shift. Use `KeyEvent.hasShiftDown()` / `hasControlDown()` / `hasAltDown()`"
+conf = "★★★"
+symbols = ["hasShiftDown", "hasControlDown", "hasAltDown"]
+
+[[row]]
+id = "input.mouse-buttons.glfw"
+subsystem = "input"
+member = "mouse button numbers"
+since = "1.20.1"
+until = "26.3"
+value = "left 0, right 1, middle 2"
+conf = "★★★"
+
+[[row]]
+id = "input.mouse-buttons.sdl"
+subsystem = "input"
+member = "mouse button numbers"
+since = "26.3"
+until = "26.4"
+silent = true
+value = "**left 1, middle 2, right 3**; never compare against a literal 0/1, use `InputConstants.MOUSE_BUTTON_*`"
+conf = "★★★"
+
+[[row]]
+id = "input.mouse-buttons.s8"
+subsystem = "input"
+member = "mouse button numbers"
+since = "26.4"
+value = "SDL numbering; use `MouseButtonEvent`/`MouseButtonInfo` `isLeftMouse()`, `isMiddleMouse()`, `isRightMouse()`, `isMouse4()`, `isMouse5()`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["isLeftMouse", "isRightMouse", "isMiddleMouse"]
+
+[[row]]
+id = "input.repeat.glfw"
+subsystem = "input"
+member = "InputConstants.REPEAT"
+since = "1.20.1"
+until = "26.3"
+value = "`2`"
+conf = "★★★"
+
+[[row]]
+id = "input.repeat.sdl"
+subsystem = "input"
+member = "InputConstants.REPEAT"
+since = "26.3"
+silent = true
+value = "**−1** (SDL has no repeat action); don't compare the action int. 26.4-snapshot-8 adds `KeyEvent.repeat()`"
+conf = "★★★"
+
+[[row]]
+id = "input.constants.glfw-names"
+subsystem = "input"
+member = "InputConstants names"
+since = "1.20.1"
+until = "26.3"
+value = "`KEY_LSUPER` / `KEY_RSUPER`, `isKeyDown(Window, int)`, `InputConstants.Type.KEYSYM`"
+conf = "★★★"
+symbols = ["KEY_LSUPER", "KEY_RSUPER", "KEYSYM"]
+
+[[row]]
+id = "input.constants.sdl-names"
+subsystem = "input"
+member = "InputConstants names"
+since = "26.3"
+value = "`KEY_LGUI` / `KEY_RGUI`, `isKeyDown(int)`, `InputConstants.Type.KEYBOARD`; keep these behind the per-band adapter"
+conf = "★★★"
+symbols = ["KEY_LGUI", "KEY_RGUI"]
+
+[[row]]
+id = "input.glfw-imports"
+subsystem = "input"
+member = "org.lwjgl.glfw"
+since = "1.20.1"
+until = "26.3"
+value = "GLFW is the windowing/input layer; still avoid `org.lwjgl.glfw.*` imports in screen code (use `InputConstants`)"
+conf = "★★★"
+symbols = ["org.lwjgl.glfw", "GLFW"]
+
+[[row]]
+id = "input.glfw-gone"
+subsystem = "input"
+member = "org.lwjgl.glfw"
+since = "26.3"
+silent = true
+value = "**GLFW replaced by SDL3**: replace every GLFW key/modifier/mouse literal and `org.lwjgl.glfw` import with `InputConstants.*` / `KeyEvent.has*Down()`. Nothing in the drawing API moved, but every input integer changed meaning, mostly silently"
+conf = "★★★"
+
+[[row]]
+id = "input.text-focus.glfw"
+subsystem = "input"
+member = "text-input focus"
+since = "1.20.1"
+until = "26.2"
+value = "GLFW delivers characters to any focused widget; no start/stop call needed"
+conf = "★★★"
+
+[[row]]
+id = "input.text-focus.26.2"
+subsystem = "input"
+member = "text-input focus"
+since = "26.2"
+until = "26.3"
+value = "`TextInputManager.onTextInputFocusChange(boolean)` (1-arg) exists; the Fabric 26.3 blog's 1-arg example is this 26.2 signature"
+conf = "★★★"
+symbols = ["TextInputManager", "onTextInputFocusChange"]
+
+[[row]]
+id = "input.text-focus.sdl"
+subsystem = "input"
+member = "text-input focus"
+since = "26.3"
+until = "26.4"
+silent = true
+value = "SDL delivers text only while text input is **started**; vanilla `EditBox` does it. A custom text widget must call **`Minecraft.getInstance().onTextInputFocusChange(GuiEventListener, boolean)`** from `setFocused` (also manages preedit), or `Minecraft.getInstance().textInputManager().onTextInputFocusChange(Object owner, boolean)` / `startTextInput(Object)` / `stopTextInput(Object)`, else `charTyped` never fires. The 1-arg form was removed"
+conf = "★★★"
+symbols = ["TextInputManager", "onTextInputFocusChange", "capturesInput"]
+code = '''
+@Override public void setFocused(boolean focused) {
+    super.setFocused(focused);
+    Minecraft.getInstance().onTextInputFocusChange(this, focused);   // SDL start/stop text input
+}
+@Override public boolean capturesInput() { return this.isFocused(); }   // suppress screen hotkeys
+'''
+
+[[row]]
+id = "input.captures"
+subsystem = "input"
+member = "hotkey suppression while typing"
+since = "26.3"
+value = "**`GuiEventListener.capturesInput()`** (default `false`) + **`Screen.isInputCaptured()`**: vanilla's gate that stops screen hotkeys (inventory key closes, etc.) while typing. Override `capturesInput()` on any typing widget"
+conf = "★★★"
+symbols = ["capturesInput", "isInputCaptured"]
+
+[[row]]
+id = "input.ctrl-click"
+subsystem = "input"
+member = "macOS Ctrl-click"
+since = "26.3"
+value = "`Options.ctrlClickEmulatesRightClick()` / `InputQuirks.EMULATE_RIGHT_CLICK_WITH_CTRL_KEY`; respect it if you hand-roll click handling (was a long-left-click quirk)"
+conf = "★★★"
+symbols = ["ctrlClickEmulatesRightClick", "InputQuirks"]
+
+[[row]]
+id = "input.controllers"
+subsystem = "input"
+member = "controllers"
+since = "26.3"
+value = "none: SDL is initialised with VIDEO only; no Gamepad/Joystick/Haptic API. Keyboard navigation is Mojang's stated first step"
+conf = "★★★"
+note = "checked on 26.3 and 26.4-snapshot-8"
+
+# ---------------------------------------------------------------- 26.4 preview
+
+[[row]]
+id = "input.inputtype.s8"
+subsystem = "input"
+member = "InputType"
+since = "26.4"
+value = "`+ KEYBOARD_SELECTION`, `isMouse()` / `isKeyboard()`; highlight follows the last input type (`isHighlighted()`); `MouseHandler` hides the cursor in keyboard mode (`onInputTypeChanged(InputType)`, `MOUSE_INPUT_SWITCH_DISTANCE = 7.0`)"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["KEYBOARD_SELECTION", "onInputTypeChanged", "MOUSE_INPUT_SWITCH_DISTANCE"]
+
+[[row]]
+id = "input.tab-inside.s8"
+subsystem = "input"
+member = "Tab into container widgets"
+since = "26.4"
+value = "`AbstractContainerWidget.allowTabNavigationInside(boolean)` and `ScrollableLayout.setTabGroup(int)` control whether Tab enters a container widget"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["allowTabNavigationInside"]
+
+[[row]]
+id = "input.mousehandler.removed.s8"
+subsystem = "input"
+member = "MouseHandler position getters"
+kind = "change"
+since = "26.4"
+value = "`MouseHandler.xpos()/ypos()` and `isLeft/Middle/RightPressed()` **removed**: read the mouse from `GuiGraphicsExtractor.mouseX()/mouseY()` during extract, or from the event objects"
+conf = "★★★"
+note = "26.4-snapshot-8"
+
+# ---------------------------------------------------------------- could not verify
+
+[[row]]
+id = "input.unverified.text-focus-26.4"
+subsystem = "input"
+member = "26.3 text-input contract on 26.4"
+kind = "unverified"
+since = "26.4"
+value = "the `onTextInputFocusChange(GuiEventListener, boolean)` + `capturesInput()` contract was read on the 26.3 jar; it was not re-checked on 26.4-snapshot-8"
+conf = "★"
+
+[[row]]
+id = "input.unverified.hidpi"
+subsystem = "input"
+member = "IME / HiDPI per OS"
+kind = "unverified"
+since = "26.3"
+value = "26.3 HiDPI per OS (Wayland fractional scale, Windows per-monitor DPI, macOS Retina) inferred from SDL defaults, not tested on hardware"
+conf = "★"

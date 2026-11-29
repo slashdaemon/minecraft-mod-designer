@@ -5,3 +5,4 @@ desktop.ini
 *.swp
 .idea/
 .vscode/
+__pycache__/

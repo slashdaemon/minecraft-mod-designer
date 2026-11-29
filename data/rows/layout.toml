@@ -1,0 +1,85 @@
+# Layouts (screen-widget-api §3.5 ScrollableLayout, §4). The core layout classes are 1.19.3/1.19.4 and
+# stable across the whole range, so they live in references/topics/widgets-and-layout.md; only the
+# version-bounded additions are rows.
+
+[[row]]
+id = "layout.equal-spacing"
+subsystem = "layout"
+member = "`EqualSpacingLayout`, `CommonLayouts`"
+since = "1.20.2"
+before = "none"
+value = "available"
+conf = "★★★"
+symbols = ["EqualSpacingLayout", "CommonLayouts"]
+
+[[row]]
+id = "layout.hf.title-header"
+subsystem = "layout"
+member = "`HeaderAndFooterLayout` helpers"
+since = "1.20.5"
+before = "none: add the title yourself with `addToHeader(new StringWidget(title, font))`"
+value = "`addTitleHeader(Component title, Font)`, `getContentHeight()`"
+conf = "★★★"
+symbols = ["addTitleHeader", "getContentHeight"]
+
+[[row]]
+id = "layout.hf.content-margin"
+subsystem = "layout"
+member = "`HeaderAndFooterLayout` content margin"
+since = "26.4"
+before = "`private static final int CONTENT_MARGIN_TOP = 30`"
+value = "`public DEFAULT_CONTENT_MARGIN_TOP = 30` + `setContentMarginTop(int)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["DEFAULT_CONTENT_MARGIN_TOP", "setContentMarginTop"]
+
+[[row]]
+id = "layout.26-4-additions"
+subsystem = "layout"
+member = "layout additions"
+since = "26.4"
+kind = "change"
+value = "`ScreenRectangle.expandInAllDirections(int)`; `AbstractContainerWidget.allowTabNavigationInside(boolean)` (additive only; no layout signature changed)"
+conf = "★★★"
+
+# ---- ScrollableLayout (lives in .components, not .layouts) ----
+[[row]]
+id = "layout.scrollable.base"
+subsystem = "layout"
+member = "`ScrollableLayout`"
+since = "1.21.6"
+until = "26.2"
+before = "none: build your own scroll area"
+value = "`net.minecraft.client.gui.components.ScrollableLayout implements Layout`; `(Minecraft, Layout content, int maxHeight)`; `setMinWidth(int)`, `setMaxHeight(int)`; `SCROLLBAR_SPACING = 4`, `SCROLLBAR_RESERVE = 10`"
+conf = "★★★"
+symbols = ["ScrollableLayout"]
+
+[[row]]
+id = "layout.scrollable.reserve"
+subsystem = "layout"
+member = "`ScrollableLayout`"
+since = "26.2"
+until = "26.3"
+value = "as 1.21.6, plus `ScrollableLayout$ReserveStrategy`"
+conf = "★★★"
+symbols = ["ScrollableLayout", "ReserveStrategy"]
+
+[[row]]
+id = "layout.scrollable.amount"
+subsystem = "layout"
+member = "`ScrollableLayout`"
+since = "26.3"
+until = "26.4"
+value = "as 26.2, plus `getScrollAmount()`"
+conf = "★★★"
+symbols = ["ScrollableLayout", "ReserveStrategy"]
+
+[[row]]
+id = "layout.scrollable.26-4"
+subsystem = "layout"
+member = "`ScrollableLayout`"
+since = "26.4"
+value = "ctor → `(Minecraft, Layout, int, AbstractScrollArea$ScrollbarSettings, int, ReserveStrategy, GroupNarration)`; `+ alignVertically(float)`/`Top`/`Middle`/`Bottom`, `setScrollAmount`, `setTabGroup(int)`, `allowTabNavigationInside(boolean)`"
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["ScrollableLayout", "ReserveStrategy", "GroupNarration"]

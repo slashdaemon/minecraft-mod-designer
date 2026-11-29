@@ -1,0 +1,1870 @@
+# Drawing (GuiGraphics / GuiGraphicsExtractor), text and items in a GUI.
+# Source: render-pipeline.md §0–7, §9 (javap over the official client jars, NeoForge primers).
+# Subsystems: render, text, item. Id prefixes: render., text., item.
+
+# ---------------------------------------------------------------- the draw context
+[[row]]
+id = "render.context.guigraphics"
+subsystem = "render"
+member = "draw context class"
+since = "1.20.1"
+until = "26.1"
+value = "`GuiGraphics` (replaced `GuiComponent` at 1.20)"
+conf = "★★★"
+symbols = ["GuiGraphics"]
+
+[[row]]
+id = "render.context.extractor"
+subsystem = "render"
+member = "draw context class"
+since = "26.1"
+value = "`GuiGraphicsExtractor`; `draw*`/`render*`/`submit*` prefixes and `*RenderState` suffixes stripped from its methods"
+conf = "★★★"
+symbols = ["GuiGraphicsExtractor"]
+
+[[row]]
+id = "render.paradigm.immediate"
+subsystem = "render"
+member = "GUI paradigm"
+since = "1.20.1"
+until = "1.21.6"
+value = "immediate: each call draws (batched through a buffer source); call order decides layering"
+conf = "★★★"
+
+[[row]]
+id = "render.paradigm.deferred"
+subsystem = "render"
+member = "GUI paradigm"
+since = "1.21.6"
+value = "deferred/retained: calls submit element records into a `GuiRenderState`; `GuiRenderer` sorts and draws them later. Call order no longer decides layering (`topics/gui-render-state.md`)"
+silent = true
+conf = "★★★"
+symbols = ["GuiRenderState"]
+
+[[row]]
+id = "render.ctor.buffersource"
+subsystem = "render"
+member = "GuiGraphics constructor"
+since = "1.20.1"
+until = "1.21.6"
+value = "takes a `MultiBufferSource.BufferSource`"
+conf = "★★★"
+
+[[row]]
+id = "render.ctor.renderstate"
+subsystem = "render"
+member = "GuiGraphics constructor"
+since = "1.21.6"
+until = "1.21.11"
+value = "takes a `GuiRenderState`"
+conf = "★★★"
+
+[[row]]
+id = "render.ctor.mouse"
+subsystem = "render"
+member = "GuiGraphics constructor"
+since = "1.21.11"
+until = "26.1"
+value = "takes a `GuiRenderState` plus the mouse XY"
+conf = "★★★"
+
+[[row]]
+id = "render.gpu-under"
+subsystem = "render"
+member = "1.21.5 GPU rewrite"
+since = "1.21.5"
+kind = "change"
+value = "no `GuiGraphics` signature change: `GpuDevice`/`RenderPass`/`RenderPipeline` land underneath. 1.21.5 is a plumbing break, 1.21.6 the API break"
+conf = "★★★"
+
+# ---------------------------------------------------------------- blit
+[[row]]
+id = "render.blit.plain"
+subsystem = "render"
+member = "background blit"
+since = "1.20.1"
+until = "1.21.2"
+value = "`blit(TEX, x, y, u, v, w, h)`; implies a 256×256 PNG"
+code = """
+g.blit(TEX, leftPos, topPos, 0, 0, imageWidth, imageHeight);   // implies a 256x256 PNG
+"""
+conf = "★★★"
+
+[[row]]
+id = "render.blit.rendertype"
+subsystem = "render"
+member = "background blit"
+since = "1.21.2"
+until = "1.21.6"
+value = "`blit(Function<ResourceLocation,RenderType>, TEX, x, y, float u, float v, w, h, texW, texH)`; the PNG size is mandatory"
+code = """
+g.blit(RenderType::guiTextured, TEX, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+"""
+conf = "★★★"
+symbols = ["RenderType::guiTextured"]
+
+[[row]]
+id = "render.blit.pipeline"
+subsystem = "render"
+member = "background blit"
+since = "1.21.6"
+until = "26.4"
+value = "`blit(RenderPipeline, TEX, x, y, float u, float v, w, h, texW, texH)`; `RenderPipelines.GUI_TEXTURED`"
+note = "TEX is `Identifier` from 1.21.11; `RenderPipeline` is imported from `com.mojang.renderpearl.api.pipeline` on 26.3"
+code = """
+g.blit(RenderPipelines.GUI_TEXTURED, TEX, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+"""
+conf = "★★★"
+symbols = ["RenderPipelines.GUI_TEXTURED"]
+
+[[row]]
+id = "render.blit.guipipeline"
+subsystem = "render"
+member = "background blit"
+since = "26.4"
+value = "`blit(GuiPipeline, TEX, x, y, float u, float v, w, h, texW, texH)`"
+note = "26.4-snapshot-8; `GuiPipeline.TEXTURED` as the `GUI_TEXTURED` equivalent is inferred from names (★)"
+code = """
+g.blit(GuiPipeline.TEXTURED, TEX, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+"""
+conf = "★★★"
+symbols = ["GuiPipeline", "GuiPipeline.TEXTURED"]
+
+[[row]]
+id = "render.blit.gputextureview"
+subsystem = "render"
+member = "blit by GpuTextureView"
+since = "26.3"
+until = "26.4"
+value = "`blit(GpuTextureView, GpuSampler, …)`: same shape as 26.2, types now in `com.mojang.renderpearl.api.textures`"
+conf = "★★★"
+
+[[row]]
+id = "render.blit.atlas-sprite-overloads"
+subsystem = "render"
+member = "TextureAtlasSprite blit overloads"
+since = "1.21.2"
+kind = "change"
+value = "removed"
+conf = "★★★"
+
+[[row]]
+id = "render.drawmanaged"
+subsystem = "render"
+member = "drawManaged"
+since = "1.21.2"
+kind = "change"
+value = "removed"
+conf = "★★★"
+
+[[row]]
+id = "render.setcolor"
+subsystem = "render"
+member = "GuiGraphics#setColor"
+since = "1.20.1"
+until = "1.21.2"
+value = "`setColor(r, g, b, a)` tints subsequent blits"
+conf = "★★★"
+
+[[row]]
+id = "render.setcolor.gone"
+subsystem = "render"
+member = "GuiGraphics#setColor"
+since = "1.21.2"
+value = "removed: color is a blit parameter"
+conf = "★★★"
+
+# ---------------------------------------------------------------- sprites (the draw call; the atlas itself is in sprite rows)
+[[row]]
+id = "render.sprite.none"
+subsystem = "render"
+member = "sprite draw"
+since = "1.20.1"
+until = "1.20.2"
+value = "no `blitSprite` and no GUI atlas: raw `blit` from a sheet texture with u/v math"
+conf = "★★★"
+
+[[row]]
+id = "render.sprite.plain"
+subsystem = "render"
+member = "sprite draw"
+since = "1.20.2"
+until = "1.21.2"
+value = "`blitSprite(SPRITE, x, y, w, h)`"
+code = """
+g.blitSprite(SPRITE, x, y, w, h);
+"""
+conf = "★★★"
+symbols = ["blitSprite"]
+
+[[row]]
+id = "render.sprite.rendertype"
+subsystem = "render"
+member = "sprite draw"
+since = "1.21.2"
+until = "1.21.6"
+value = "`blitSprite(Function<ResourceLocation,RenderType>, SPRITE, x, y, w, h)`"
+code = """
+g.blitSprite(RenderType::guiTextured, SPRITE, x, y, w, h);
+"""
+conf = "★★★"
+symbols = ["blitSprite", "RenderType::guiTextured"]
+
+[[row]]
+id = "render.sprite.pipeline"
+subsystem = "render"
+member = "sprite draw"
+since = "1.21.6"
+until = "26.4"
+value = "`blitSprite(RenderPipeline, SPRITE, x, y, w, h)`"
+code = """
+g.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITE, x, y, w, h);
+"""
+conf = "★★★"
+symbols = ["blitSprite", "RenderPipelines.GUI_TEXTURED"]
+
+[[row]]
+id = "render.sprite.guipipeline"
+subsystem = "render"
+member = "sprite draw"
+since = "26.4"
+value = "`blitSprite(GuiPipeline, SPRITE, x, y, w, h)`"
+code = """
+g.blitSprite(GuiPipeline.TEXTURED, SPRITE, x, y, w, h);
+"""
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["blitSprite", "GuiPipeline", "GuiPipeline.TEXTURED"]
+
+# ---------------------------------------------------------------- fill / lines / outline
+[[row]]
+id = "render.fill.pipeline-overload"
+subsystem = "render"
+member = "fill explicit-pipeline overload"
+since = "1.21.6"
+until = "26.4"
+value = "`fill(RenderPipeline, x0, y0, x1, y1, color)`; plain `fill(x0, y0, x1, y1, argb)` is unchanged on every era"
+conf = "★★★"
+
+[[row]]
+id = "render.fill.guipipeline-overload"
+subsystem = "render"
+member = "fill explicit-pipeline overload"
+since = "26.4"
+value = "`fill(GuiPipeline, x0, y0, x1, y1, color)`"
+conf = "★★★"
+symbols = ["GuiPipeline"]
+
+[[row]]
+id = "render.fillrendertype"
+subsystem = "render"
+member = "fillRenderType"
+since = "1.20.5"
+kind = "change"
+value = "added"
+conf = "★★★"
+
+[[row]]
+id = "render.lines.hv"
+subsystem = "render"
+member = "horizontal / vertical line"
+since = "1.20.1"
+until = "26.1"
+value = "`hLine` / `vLine`"
+conf = "★★★"
+symbols = ["hLine", "vLine"]
+
+[[row]]
+id = "render.lines.full"
+subsystem = "render"
+member = "horizontal / vertical line"
+since = "26.1"
+value = "`horizontalLine` / `verticalLine`"
+conf = "★★★"
+symbols = ["horizontalLine", "verticalLine"]
+
+[[row]]
+id = "render.outline.render1"
+subsystem = "render"
+member = "outline"
+since = "1.20.1"
+until = "1.21.9"
+value = "`renderOutline(x, y, w, h, argb)`"
+code = """
+g.renderOutline(x, y, w, h, 0xFFFFFFFF);
+"""
+conf = "★★★"
+symbols = ["renderOutline"]
+
+[[row]]
+id = "render.outline.submit"
+subsystem = "render"
+member = "outline"
+since = "1.21.9"
+until = "1.21.11"
+value = "`submitOutline(x, y, w, h, argb)` (renamed, then un-renamed at 1.21.11)"
+code = """
+g.submitOutline(x, y, w, h, 0xFFFFFFFF);
+"""
+conf = "★★★"
+symbols = ["submitOutline"]
+
+[[row]]
+id = "render.outline.render2"
+subsystem = "render"
+member = "outline"
+since = "1.21.11"
+until = "26.1"
+value = "`renderOutline(x, y, w, h, argb)` again"
+code = """
+g.renderOutline(x, y, w, h, 0xFFFFFFFF);
+"""
+conf = "★★★"
+symbols = ["renderOutline"]
+
+[[row]]
+id = "render.outline.outline"
+subsystem = "render"
+member = "outline"
+since = "26.1"
+value = "`outline(x, y, w, h, argb)`"
+code = """
+g.outline(x, y, w, h, 0xFFFFFFFF);
+"""
+conf = "★★★"
+
+[[row]]
+id = "render.texthighlight"
+subsystem = "render"
+member = "textHighlight"
+since = "1.21.7"
+until = "1.21.11"
+value = "`textHighlight(x0, y0, x1, y1)`"
+conf = "★★★"
+symbols = ["textHighlight"]
+
+[[row]]
+id = "render.texthighlight.bg"
+subsystem = "render"
+member = "textHighlight"
+since = "1.21.11"
+value = "`textHighlight(x0, y0, x1, y1, boolean)`: gains a background-rect flag"
+conf = "★★★"
+symbols = ["textHighlight"]
+
+# ---------------------------------------------------------------- transform
+[[row]]
+id = "render.pose.posestack"
+subsystem = "render"
+member = "pose() type"
+since = "1.20.1"
+until = "1.21.6"
+value = "`PoseStack`: `pushPose`/`popPose`, `translate(x, y, z)`, `scale(x, y, z)`, `mulPose(Quaternionf)`, `last().pose()` (`Matrix4f`)"
+code = """
+g.pose().pushPose();
+g.pose().translate(x, y, 0);
+// …
+g.pose().popPose();
+"""
+conf = "★★★"
+symbols = ["pushPose", "popPose"]
+
+[[row]]
+id = "render.pose.matrix3x2f"
+subsystem = "render"
+member = "pose() type"
+since = "1.21.6"
+value = "JOML `Matrix3x2fStack`: `pushMatrix`/`popMatrix`, `translate(x, y)` and `scale(x, y)` with **no Z**, `rotate(radians)` / `rotateAbout(r, x, y)`; the matrix itself replaces `last().pose()`"
+code = """
+g.pose().pushMatrix();
+g.pose().translate(x, y);          // no Z: layering comes from strata, not depth
+// …
+g.pose().popMatrix();
+"""
+conf = "★★★"
+symbols = ["Matrix3x2fStack", "pushMatrix", "popMatrix"]
+
+[[row]]
+id = "render.z-range"
+subsystem = "render"
+member = "GUI Z"
+since = "1.20.1"
+until = "1.21.6"
+value = "Z-translate to layer; GUI Z bounded to `[-10000, 10000]` (since 1.20)"
+conf = "★★★"
+
+[[row]]
+id = "render.z-strata"
+subsystem = "render"
+member = "GUI Z"
+since = "1.21.6"
+value = "no Z: elements start at Z=0 and each adds 0.01; depth comes from strata + bounds (`nextStratum()`)"
+silent = true
+conf = "★★★"
+
+# ---------------------------------------------------------------- custom mesh / PiP / buffer source
+[[row]]
+id = "render.buffersource"
+subsystem = "render"
+member = "custom mesh inside a GUI"
+since = "1.20.1"
+until = "1.21.2"
+value = "`Tesselator`/`BufferBuilder`, or `g.bufferSource()` then flush"
+conf = "★★★"
+
+[[row]]
+id = "render.drawspecial"
+subsystem = "render"
+member = "custom mesh inside a GUI"
+since = "1.21.2"
+until = "1.21.6"
+value = "`Tesselator`/`BufferBuilder`, or `drawSpecial(Consumer<MultiBufferSource>)` (replaces `bufferSource()`; not 1:1, it also ends the batch)"
+conf = "★★★"
+symbols = ["drawSpecial"]
+
+[[row]]
+id = "render.pip.multibuffer"
+subsystem = "render"
+member = "custom mesh inside a GUI"
+since = "1.21.6"
+until = "26.2"
+value = "`bufferSource()`/`drawSpecial`/`flush()` gone: a Picture-in-Picture renderer (`PictureInPictureRenderState` + `PictureInPictureRenderer`) or a custom `GuiElementRenderState`"
+conf = "★★★"
+symbols = ["PictureInPictureRenderer", "PictureInPictureRenderState", "GuiElementRenderState"]
+
+[[row]]
+id = "render.pip.submitnode"
+subsystem = "render"
+member = "custom mesh inside a GUI"
+since = "26.2"
+value = "Picture-in-Picture with `renderToTexture(state, PoseStack, SubmitNodeCollector)`; no `MultiBufferSource`, no direct vertex uploads"
+conf = "★★★"
+symbols = ["PictureInPictureRenderer", "PictureInPictureRenderState", "GuiElementRenderState", "SubmitNodeCollector"]
+
+[[row]]
+id = "render.pip.code.1216"
+subsystem = "render"
+member = "Picture-in-Picture renderer"
+since = "1.21.6"
+until = "26.1"
+note = "constructor takes the buffer source; submit with `submitPictureInPictureRenderState`"
+code = """
+public record ExamplePipState(boolean data, int x0, int x1, int y0, int y1, float scale,
+        @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds)
+    implements PictureInPictureRenderState {}
+
+public class ExamplePipRenderer extends PictureInPictureRenderer<ExamplePipState> {
+    public ExamplePipRenderer(MultiBufferSource.BufferSource src) { super(src); }
+    @Override public Class<ExamplePipState> getRenderStateClass() { return ExamplePipState.class; }
+    @Override protected String getTextureLabel() { return "examplemod/thing"; }
+    @Override protected void renderToTexture(ExamplePipState state, PoseStack pose) { /* 3D draw */ }
+    @Override protected boolean textureIsReadyToBlit(ExamplePipState s) { return false; }
+}
+
+graphics.submitPictureInPictureRenderState(new ExamplePipState(/* … */));
+"""
+conf = "★★★"
+symbols = ["PictureInPictureRenderer", "PictureInPictureRenderState", "submitPictureInPictureRenderState", "MultiBufferSource"]
+
+[[row]]
+id = "render.pip.code.262"
+subsystem = "render"
+member = "Picture-in-Picture renderer"
+since = "26.2"
+until = "26.4"
+note = "no `MultiBufferSource`; submit through the feature system. 26.3 adds static `PictureInPictureRenderState.getBounds(int,int,int,int, Matrix3x2fc, ScreenRectangle)`"
+code = """
+public class ExamplePipRenderer extends PictureInPictureRenderer<ExamplePipState> {
+    @Override
+    protected void renderToTexture(ExamplePipState state, PoseStack pose, SubmitNodeCollector out) {
+        out.submitModel(/* … */);   // no direct vertex uploads
+    }
+}
+"""
+conf = "★★★"
+symbols = ["PictureInPictureRenderer", "SubmitNodeCollector"]
+
+[[row]]
+id = "render.pip.submit-name.261"
+subsystem = "render"
+member = "generic submit methods on GuiGraphicsExtractor"
+since = "26.1"
+kind = "unverified"
+value = "`submitGuiElementRenderState` / `submitPictureInPictureRenderState` became either `guiElement` / `pictureInPicture` (the 26.1 primer's stripping rule) or `add*` (a second pass). The specialised submits (`entity`, `skin`, `map`, …) are confirmed; check `GuiGraphicsExtractor` on your target before writing either form. Not re-checked on 26.3/26.4-s8"
+conf = "★"
+
+[[row]]
+id = "render.pip.register.neoforge"
+subsystem = "render"
+member = "Picture-in-Picture registration"
+loader = "neoforge"
+since = "1.21.6"
+until = "26.4"
+value = "`RegisterPictureInPictureRenderersEvent` (mod bus, client): `event.register(ExamplePipState.class, ExamplePipRenderer::new)`"
+note = "unchanged on 26.3; no NeoForge 26.4 build"
+code = """
+@SubscribeEvent
+static void registerPip(RegisterPictureInPictureRenderersEvent event) {
+    event.register(ExamplePipState.class, ExamplePipRenderer::new);
+}
+"""
+conf = "★★★"
+symbols = ["RegisterPictureInPictureRenderersEvent"]
+
+[[row]]
+id = "render.pip.register.fabric.special"
+subsystem = "render"
+member = "Picture-in-Picture registration"
+loader = "fabric"
+since = "1.21.6"
+until = "26.1"
+value = "`SpecialGuiElementRegistry`, or access-widen and add to the immutable vanilla map"
+conf = "★★"
+note = "first Fabric API build carrying it not recorded"
+symbols = ["SpecialGuiElementRegistry"]
+
+[[row]]
+id = "render.pip.register.fabric.pip"
+subsystem = "render"
+member = "Picture-in-Picture registration"
+loader = "fabric"
+since = "26.1"
+until = "26.3"
+value = "`PictureInPictureRendererRegistry` (the 26.1 rename of `SpecialGuiElementRegistry`)"
+conf = "★★★"
+symbols = ["PictureInPictureRendererRegistry"]
+
+[[row]]
+id = "render.pip.register.fabric.static"
+subsystem = "render"
+member = "Picture-in-Picture registration"
+loader = "fabric"
+since = "26.3"
+value = "`PictureInPictureRendererRegistry` static methods; its public constructor is `@Deprecated(forRemoval = true)` (Fabric API 0.166.x). Kept on the `+26.4` branch"
+conf = "★★★"
+symbols = ["PictureInPictureRendererRegistry"]
+
+[[row]]
+id = "render.pip.multi-instance"
+subsystem = "render"
+member = "several PiP states per frame"
+loader = "neoforge"
+since = "1.21.6"
+until = "26.4"
+kind = "gotcha"
+value = "NeoForge fixed a bug that prevented multiple instances of one PiP state per frame; stay on a current NeoForge build if you draw several"
+conf = "★★"
+
+# ---------------------------------------------------------------- custom GuiElementRenderState
+[[row]]
+id = "render.element.z"
+subsystem = "render"
+member = "GuiElementRenderState#buildVertices"
+since = "1.21.6"
+until = "1.21.9"
+value = "`buildVertices(VertexConsumer, float z)`"
+code = """
+graphics.submitGuiElementRenderState(new GuiElementRenderState() {
+    private final Matrix3x2f pose = new Matrix3x2f(graphics.pose());          // snapshot at submit time
+    @Nullable private final ScreenRectangle scissorArea = graphics.peekScissorStack();
+
+    @Override public ScreenRectangle bounds()      { /* your AABB in gui space */ }
+    @Override public @Nullable ScreenRectangle scissorArea() { return this.scissorArea; }
+    @Override public RenderPipeline pipeline()     { return RenderPipelines.GUI; }
+    @Override public @Nullable TextureSetup textureSetup() { return TextureSetup.noTexture(); }
+    @Override public void buildVertices(VertexConsumer c, float z) {
+        c.addVertexWith2DPose(this.pose, x0, y0, z).setColor(color);           // addVertexWith2DPose: new in 1.21.6
+        // …4 verts, QUADS
+    }
+});
+"""
+conf = "★★★"
+symbols = ["GuiElementRenderState", "submitGuiElementRenderState", "peekScissorStack", "RenderPipelines.GUI"]
+
+[[row]]
+id = "render.element.noz"
+subsystem = "render"
+member = "GuiElementRenderState#buildVertices"
+since = "1.21.9"
+value = "`buildVertices(VertexConsumer)`: the `z` parameter is removed"
+conf = "★★★"
+symbols = ["GuiElementRenderState"]
+
+[[row]]
+id = "render.element.pipeline-type"
+subsystem = "render"
+member = "GuiElementRenderState#pipeline"
+since = "1.21.6"
+until = "26.4"
+value = "returns `RenderPipeline` (from `com.mojang.renderpearl.api.pipeline` on 26.3)"
+conf = "★★★"
+
+[[row]]
+id = "render.element.pipeline-type.gui"
+subsystem = "render"
+member = "GuiElementRenderState#pipeline"
+since = "26.4"
+value = "returns `GuiPipeline` (every GUI render state)"
+conf = "★★★"
+symbols = ["GuiPipeline"]
+
+[[row]]
+id = "render.element.impls"
+subsystem = "render"
+member = "vanilla GUI render states"
+since = "1.21.6"
+until = "1.21.9"
+value = "`BlitRenderState`, `ColoredRectangleRenderState`, `GlyphRenderState`, `GlyphEffectRenderState`"
+conf = "★★★"
+
+[[row]]
+id = "render.element.impls.tiled"
+subsystem = "render"
+member = "vanilla GUI render states"
+since = "1.21.9"
+value = "`BlitRenderState`, `ColoredRectangleRenderState`, `GlyphRenderState`, `GlyphEffectRenderState`, `TiledBlitRenderState` (tiling / nine-slice)"
+conf = "★★★"
+symbols = ["TiledBlitRenderState"]
+
+[[row]]
+id = "render.texturesetup"
+subsystem = "render"
+member = "TextureSetup"
+since = "1.21.6"
+until = "1.21.11"
+value = "record of `Sampler0`/`Sampler1`/`Sampler2` textures"
+conf = "★★★"
+symbols = ["TextureSetup"]
+
+[[row]]
+id = "render.texturesetup.sampler"
+subsystem = "render"
+member = "TextureSetup"
+since = "1.21.11"
+value = "record of `Sampler0`/`Sampler1`/`Sampler2`, each with its `GpuSampler`; `com.mojang.renderpearl.api.*` package on 26.3"
+conf = "★★★"
+symbols = ["TextureSetup"]
+
+[[row]]
+id = "render.state-package"
+subsystem = "render"
+member = "GUI render-state package"
+since = "1.21.6"
+until = "26.1"
+value = "`net.minecraft.client.gui.render.state.*`"
+conf = "★★★"
+
+[[row]]
+id = "render.state-package.261"
+subsystem = "render"
+member = "GUI render-state package"
+since = "26.1"
+value = "`net.minecraft.client.renderer.state.gui.*`; `RenderType`/`RenderTypes` in `net.minecraft.client.renderer.rendertype`"
+conf = "★★★"
+
+[[row]]
+id = "render.pip.renderer-package"
+subsystem = "render"
+member = "PiP renderer package"
+since = "26.1"
+kind = "unverified"
+value = "primers give conflicting paths (`net.minecraft.client.gui.renderer.pip` vs `…gui.render.pip`); the *states* are confirmed at `net.minecraft.client.renderer.state.gui`"
+conf = "★"
+
+# ---------------------------------------------------------------- strata, ordering, scissor, blur
+[[row]]
+id = "render.strata"
+subsystem = "render"
+member = "nextStratum / layering"
+since = "1.21.6"
+value = "`nextStratum()` starts a fresh tree that renders after the previous one; you cannot navigate back. Node placement is automatic from `bounds()`"
+conf = "★★★"
+symbols = ["nextStratum"]
+
+[[row]]
+id = "render.sort.texture-hash"
+subsystem = "render"
+member = "z-order between same-node elements"
+since = "1.21.6"
+kind = "gotcha"
+silent = true
+value = "overlapping elements on one node that differ only by texture can swap order between runs (`TextureSetup#getSortKey()` is a `hashCode()`, `GpuTextureView` has none). Force order with `nextStratum()` or separate scissor regions"
+conf = "★★★"
+
+[[row]]
+id = "render.sort.pipeline-order"
+subsystem = "render"
+member = "custom pipeline draws over widgets"
+since = "1.21.6"
+until = "26.4"
+kind = "gotcha"
+silent = true
+value = "within a node, pipelines sort in build (classload) order: `ENTITY_TRANSLUCENT` draws before `GUI`, and a late-classloaded custom pipeline sorts after `GUI` and covers your widgets"
+conf = "★★★"
+
+[[row]]
+id = "render.sort.guipipeline"
+subsystem = "render"
+member = "pipeline sort key"
+since = "26.4"
+value = "lives on `GuiPipeline` (`getSortKey()`, static `updateSortKeySeed()`); ordering semantics not decompiled"
+conf = "★"
+symbols = ["GuiPipeline"]
+
+[[row]]
+id = "render.sort.glyphs"
+subsystem = "render"
+member = "glyph ordering"
+since = "1.21.6"
+kind = "gotcha"
+value = "glyphs bypass the sort and always render after all elements of the current node"
+conf = "★★★"
+
+[[row]]
+id = "render.min-gui-z"
+subsystem = "render"
+member = "GuiRenderer#MIN_GUI_Z"
+since = "1.21.7"
+until = "1.21.11"
+kind = "unverified"
+value = "visibility flip-flops (private at 1.21.7, public at 1.21.9); don't depend on it"
+conf = "★"
+
+[[row]]
+id = "render.scissor.contains"
+subsystem = "render"
+member = "containsPointInScissor"
+since = "1.20.5"
+value = "`containsPointInScissor(x, y)`; `enableScissor`/`disableScissor` are unchanged on every era"
+conf = "★★★"
+symbols = ["containsPointInScissor"]
+
+[[row]]
+id = "render.scissor.peek"
+subsystem = "render"
+member = "peekScissorStack"
+since = "1.21.6"
+value = "`peekScissorStack()`: snapshot it when building a custom render state"
+conf = "★★★"
+symbols = ["peekScissorStack"]
+
+[[row]]
+id = "render.scissor.push-void"
+subsystem = "render"
+member = "ScissorStack#push / pop"
+since = "26.2"
+kind = "change"
+value = "now return `void`"
+conf = "★★★"
+
+[[row]]
+id = "render.scissor.partition"
+subsystem = "render"
+member = "scissor rects"
+since = "1.21.6"
+kind = "gotcha"
+value = "each distinct scissor rect is a sort-partition boundary: clip scroll lists with it, don't wrap every widget"
+conf = "★★★"
+
+[[row]]
+id = "render.blur.stratum"
+subsystem = "render"
+member = "blurBeforeThisStratum"
+since = "1.21.6"
+value = "`blurBeforeThisStratum()` blurs everything rendered before this stratum; **once per frame**, a second call throws"
+conf = "★★★"
+symbols = ["blurBeforeThisStratum"]
+
+[[row]]
+id = "render.guiwidth"
+subsystem = "render"
+member = "guiWidth / guiHeight"
+since = "1.20.5"
+value = "`g.guiWidth()` / `g.guiHeight()` (gui-space size from the draw context)"
+conf = "★★★"
+symbols = ["guiWidth", "guiHeight"]
+
+[[row]]
+id = "render.cursor"
+subsystem = "render"
+member = "requestCursor / applyCursor"
+since = "1.21.9"
+value = "`requestCursor(CursorType)` / `applyCursor(Window)`"
+conf = "★★★"
+symbols = ["requestCursor"]
+
+[[row]]
+id = "render.getsprite"
+subsystem = "render"
+member = "getSprite(Material)"
+since = "1.21.9"
+kind = "change"
+value = "added on `GuiGraphics`; sprites come from the unified `Sheets` atlases (`Sheets#GUI_SHEET`, `MAP_DECORATIONS_SHEET`, `PAINTINGS_SHEET`)"
+conf = "★★★"
+
+[[row]]
+id = "render.activetext"
+subsystem = "render"
+member = "ActiveTextCollector"
+since = "1.21.11"
+kind = "change"
+value = "replaces the `textRenderer*()` methods; adds the `$HoveredTextEffects` enum"
+conf = "★★★"
+
+# ---------------------------------------------------------------- tooltips (the draw calls)
+[[row]]
+id = "render.tooltip.immediate"
+subsystem = "render"
+member = "tooltip draw (immediate)"
+since = "1.20.1"
+until = "26.1"
+value = "`renderTooltip(font, stack, mx, my)`; from 1.21.6 it is still there, but ordering becomes your problem: prefer the deferred form"
+code = """
+g.renderTooltip(font, stack, mouseX, mouseY);
+"""
+conf = "★★★"
+symbols = ["renderTooltip"]
+
+[[row]]
+id = "render.tooltip.immediate.261"
+subsystem = "render"
+member = "tooltip draw (immediate)"
+since = "26.1"
+until = "26.3"
+value = "`tooltip(…)`"
+conf = "★★★"
+
+[[row]]
+id = "render.tooltip.immediate.263"
+subsystem = "render"
+member = "tooltip draw (immediate)"
+since = "26.3"
+value = "`tooltip(…, boolean extraSpaceAfterFirstLine)`: the 2 px title gap is item-only unless you pass `true`"
+conf = "★★★"
+
+[[row]]
+id = "render.tooltip.bg-param"
+subsystem = "render"
+member = "tooltip background texture"
+since = "1.21.2"
+kind = "change"
+value = "tooltip methods gain a trailing nullable background-texture `ResourceLocation`"
+conf = "★★★"
+
+[[row]]
+id = "render.tooltip.deferred"
+subsystem = "render"
+member = "tooltip draw (deferred)"
+since = "1.21.6"
+until = "26.3"
+value = "`setTooltipForNextFrame(font, stack, mx, my)`: queued and drawn on a new stratum above everything. `Screen#setTooltipForNextRenderPass*` moved here"
+code = """
+g.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+"""
+conf = "★★★"
+symbols = ["setTooltipForNextFrame"]
+
+[[row]]
+id = "render.tooltip.deferred.263"
+subsystem = "render"
+member = "tooltip draw (deferred)"
+since = "26.3"
+value = "`setTooltipForNextFrame(font, stack, mx, my)`, plus `setTooltipForNextFrame(Font, List<Component>, Optional<TooltipComponent>, int, int, Identifier, boolean extraSpaceAfterFirstLine)`"
+code = """
+g.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+g.setTooltipForNextFrame(font, lines, Optional.empty(), mouseX, mouseY, null, true);   // true = item-style 2px title gap
+"""
+conf = "★★★"
+symbols = ["setTooltipForNextFrame"]
+
+[[row]]
+id = "render.deferred.tooltip"
+subsystem = "render"
+member = "deferred-element flush"
+since = "1.21.6"
+until = "1.21.9"
+value = "`renderDeferredTooltip()`"
+conf = "★★★"
+symbols = ["renderDeferredTooltip"]
+
+[[row]]
+id = "render.deferred.elements"
+subsystem = "render"
+member = "deferred-element flush"
+since = "1.21.9"
+until = "26.1"
+value = "`renderDeferredElements()` (not 1:1 with `renderDeferredTooltip`)"
+conf = "★★★"
+symbols = ["renderDeferredElements"]
+
+[[row]]
+id = "render.deferred.extract"
+subsystem = "render"
+member = "deferred-element flush"
+since = "26.1"
+until = "26.4"
+value = "`extractDeferredElements(int, int, float)`"
+note = "read on 26.3; 26.1 form follows the rename rule"
+conf = "★★"
+symbols = ["extractDeferredElements"]
+
+[[row]]
+id = "render.deferred.extract0"
+subsystem = "render"
+member = "deferred-element flush"
+since = "26.4"
+value = "`extractDeferredElements()`: loses its arguments"
+conf = "★★★"
+symbols = ["extractDeferredElements"]
+
+[[row]]
+id = "render.tooltip.component"
+subsystem = "render"
+member = "ClientTooltipComponent draw methods"
+since = "1.21.6"
+until = "26.1"
+value = "`renderText`/`renderImage` take `GuiGraphics` (not pose + buffer); `TooltipRenderUtil#renderTooltipBackground` lost its Z offset"
+conf = "★★★"
+
+[[row]]
+id = "render.tooltip.component.261"
+subsystem = "render"
+member = "ClientTooltipComponent draw methods"
+since = "26.1"
+value = "`extractText` / `extractImage`"
+conf = "★★★"
+symbols = ["extractText", "extractImage"]
+
+# ---------------------------------------------------------------- mouse / time inside extract
+[[row]]
+id = "render.mouse.params"
+subsystem = "render"
+member = "mouse / time inside a draw"
+since = "1.20.1"
+until = "26.4"
+value = "parameters of `render`/`extractRenderState(g, mouseX, mouseY, partialTick)`"
+conf = "★★★"
+
+[[row]]
+id = "render.mouse.extractor"
+subsystem = "render"
+member = "mouse / time inside a draw"
+since = "26.4"
+value = "read from the extractor: `g.mouseX()`, `g.mouseY()`, `g.partialTicks()`, `g.deltaTracker()`; inside `g.extractWithoutMouse(Runnable)` the mouse is `GuiGraphicsExtractor.MOUSE_OFF_SCREEN` (-1)"
+code = """
+int mx = g.mouseX(), my = g.mouseY();
+float pt = g.partialTicks();
+"""
+conf = "★★★"
+note = "26.4-snapshot-8"
+symbols = ["extractWithoutMouse", "MOUSE_OFF_SCREEN"]
+
+[[row]]
+id = "render.extract.pure-getter"
+subsystem = "render"
+member = "extract is a pure getter"
+since = "26.4"
+kind = "change"
+value = "every `extract*` override drops `mouseX/mouseY/partialTick`; time- and hover-driven logic moves to `Updatable.update(DeltaTracker)`, called once right before extract. `Updatable`: `Screen`, `Overlay`, `LoadingOverlay`, `PopupScreen`, `Hud`, `AbstractSelectionList`, `RecipeBookComponent`. Newly `Renderable`: `ToastManager`, `BossHealthOverlay`, `PlayerTabOverlay`, `SubtitleOverlay`, `SpectatorGui`, `DebugScreenOverlay`, `EffectsInInventory`, `ContextualBar`, `CommandSuggestions` (rule from the draft 26.4 primer ★★, signatures ★★★)"
+conf = "★★★"
+
+[[row]]
+id = "render.gui-update"
+subsystem = "render"
+member = "Gui.update / Hud"
+since = "26.4"
+kind = "change"
+value = "`Gui.update()` → `Gui.update(DeltaTracker)`; `Hud.extractRenderState(g, DeltaTracker)` → `Hud implements Renderable, Updatable` (`update(DeltaTracker)` + `extractRenderState(g)`); `ChatComponent.extractRenderState` drops the tick and mouse ints"
+conf = "★★★"
+
+# ---------------------------------------------------------------- LayeredDraw / contextual bars / Gui-Hud split / F3
+[[row]]
+id = "render.layereddraw.gone"
+subsystem = "render"
+member = "LayeredDraw"
+since = "1.21.6"
+kind = "change"
+value = "deleted. HUD layering is strata plus contextual bars (`ExperienceBarRenderer`, `JumpableVehicleBarRenderer`, `LocatorBarRenderer`) registered in the immutable `Gui#contextualInfoBarRenderers` (loader help needed) with `Gui#nextContextualInfoState`. Mod HUD elements use the loader HUD API (`loaders/`)"
+conf = "★★★"
+
+[[row]]
+id = "render.locatorbar"
+subsystem = "render"
+member = "LocatorBar"
+since = "26.2"
+kind = "change"
+value = "`LocatorBar` added to the contextual bars"
+conf = "★★★"
+
+[[row]]
+id = "render.gui-hud.access"
+subsystem = "render"
+member = "current screen / HUD accessors"
+since = "1.20.1"
+until = "26.2"
+value = "`Minecraft.getInstance().screen`; title/overlay/chat on `Minecraft.getInstance().gui`; `Minecraft#hideGui`"
+conf = "★★★"
+
+[[row]]
+id = "render.gui-hud.split"
+subsystem = "render"
+member = "current screen / HUD accessors"
+since = "26.2"
+value = "`Gui`/`Hud` split: `Minecraft.getInstance().gui.screen()`; `gui.hud.setOverlayMessage(…)`; `setTitle`, `setSubtitle`, `setTimes`, `clearTitles`, `getChat`, `getFont`, `getGuiTicks`, `getTabList`, `getBossOverlay`, `getDebugOverlay` move to `Hud`; `hideGui` → `Hud#isHidden` / `GuiRenderState#isHudHidden`"
+code = """
+Screen current = Minecraft.getInstance().gui.screen();
+Minecraft.getInstance().gui.hud.setOverlayMessage(message, false);
+"""
+conf = "★★★"
+
+[[row]]
+id = "render.f3.redesign"
+subsystem = "render"
+member = "F3 debug entries"
+since = "26.4"
+value = "client registry keyed by `ResourceKey<DebugScreenEntry>` (`DEBUG_SCREEN_ENTRY`); output through groups, facts and columns: `DebugScreenDisplayer.addToGroup(DebugGroup, String|Collection)`, `addFactToGroup(DebugGroup, String, Consumer<DebugFact>)`, `addToGroup(DebugGroup, DebugCustomRenderer)`, `DebugColumn$Side`. `addLine(String)`, `Identifier`-keyed `addToGroup`, `allEntries()`/`getEntry()` and `MARGIN_LEFT/RIGHT/TOP = 2` are gone; mods adding F3 lines need a per-band adapter"
+note = "26.4-snapshot-2+"
+conf = "★★★"
+symbols = ["DebugScreenDisplayer", "DebugGroup"]
+
+[[row]]
+id = "render.debug-gui-scale"
+subsystem = "render"
+member = "debug overlay GUI scale"
+since = "26.3"
+kind = "change"
+value = "`Options.debugGuiScale()` (`DEBUG_GUI_SCALE_UNCHANGED = -1`, default *Auto*; the Auto algorithm was not decompiled)"
+conf = "★★★"
+
+[[row]]
+id = "render.player-face"
+subsystem = "render"
+member = "player face"
+since = "1.20.1"
+until = "26.1"
+value = "`PlayerFaceRenderer#draw`"
+conf = "★★★"
+symbols = ["PlayerFaceRenderer"]
+
+[[row]]
+id = "render.player-face.261"
+subsystem = "render"
+member = "player face"
+since = "26.1"
+value = "`PlayerFaceExtractor#extractRenderState`"
+conf = "★★★"
+symbols = ["PlayerFaceExtractor"]
+
+[[row]]
+id = "render.rename.261.screens"
+subsystem = "render"
+member = "26.1 extract renames (screens, widgets, toasts)"
+since = "26.1"
+kind = "change"
+value = "`Renderable#render`/`Screen#render` → `extractRenderState`; `renderBackground`/`renderBlurredBackground`/`renderPanorama`/`renderMenuBackground`/`renderTransparentBackground` → `extract*`; `AbstractContainerScreen#renderBg` → replaced by `Screen#extractBackground`; `renderLabels` → `extractLabels`; `renderContents`/`renderCarriedItem`/`renderSlots`/`renderTooltip`/`renderSlot` → `extractContents`/`extractCarriedItem`/`extractSlots`/`extractTooltip`/`extractSlot`; `AbstractWidget#renderWidget` → `extractWidgetRenderState`; `Toast#render`/`ToastManager#render` → `extractRenderState`; `StringWidget#clipText` → `ComponentRenderUtils#clipText`; `AbstractContainerScreen` `imageWidth/imageHeight` final via the constructor, `slotClicked` takes `ContainerInput`"
+conf = "★★★"
+
+[[row]]
+id = "render.container-skeleton.261"
+subsystem = "render"
+member = "26.1 container screen skeleton"
+since = "26.1"
+until = "26.4"
+value = "image size goes through the constructor; `render` already calls `renderTooltip` at the end, so in most cases don't override `render` in subtypes"
+code = """
+public class ExampleScreen extends AbstractContainerScreen<ExampleMenu> {
+    public ExampleScreen(ExampleMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title, 256, 256);              // image size via ctor now
+    }
+    @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) { /* … */ }
+}
+"""
+conf = "★★★"
+symbols = ["GuiGraphicsExtractor"]
+
+[[row]]
+id = "render.rename.261.specialised"
+subsystem = "render"
+member = "specialised submits"
+since = "1.21.6"
+until = "26.1"
+value = "`submitMapRenderState`, `submitEntityRenderState`, `submitSkinRenderState`, `submitBookModelRenderState`, `submitBannerPatternRenderState`, `submitSignRenderState`, `submitProfilerChartRenderState`"
+conf = "★★★"
+symbols = ["submitEntityRenderState", "submitSkinRenderState", "submitMapRenderState"]
+
+[[row]]
+id = "render.rename.261.specialised.new"
+subsystem = "render"
+member = "specialised submits"
+since = "26.1"
+until = "26.2"
+value = "`map`, `entity`, `skin`, `book`, `bannerPattern`, `sign`, `profilerChart`"
+conf = "★★★"
+
+[[row]]
+id = "render.rename.262.specialised"
+subsystem = "render"
+member = "specialised submits"
+since = "26.2"
+value = "`map`, `entity` (takes `Vector3fc`/`Quaternionfc`), `skin` (takes `Model$Simple`), `book`, `bannerPattern`, `profilerChart`; `sign(…)` removed. 26.3: `GuiProfilerChartRenderState` takes a pose"
+conf = "★★★"
+
+[[row]]
+id = "render.262.state-records"
+subsystem = "render"
+member = "render-state internals"
+since = "26.2"
+kind = "change"
+value = "`GuiTextRenderState` fields go private; `BlitRenderState` pose is `Matrix3x2fc`; `PictureInPictureRenderState#pose()` returns `Matrix3x2fc`; `ShapeRenderer` → `OrderedSubmitNodeCollector#submitShapeOutline(…)`"
+conf = "★★★"
+
+[[row]]
+id = "render.263.package"
+subsystem = "render"
+member = "RenderPipeline / texture imports"
+since = "26.3"
+kind = "change"
+value = "package move only: `RenderPipeline` → `com.mojang.renderpearl.api.pipeline`; `GpuTextureView`/`GpuSampler` → `com.mojang.renderpearl.api.textures`; also `TextureSetup`, `BlitRenderState`, `ColoredRectangleRenderState`, `TiledBlitRenderState`, `GlyphRenderState`. Same parameter shapes: fix imports, nothing else. 75 GUI classes changed, mostly this"
+conf = "★★★"
+
+[[row]]
+id = "render.argb.263"
+subsystem = "render"
+member = "ARGB helpers"
+since = "26.3"
+kind = "change"
+value = "`ARGB` gains `Vector3fc`/`Vector4fc` helpers (`multiply`, `addRgb`, `scaleRGB`, `greyscale`, `alphaBlend`, `srgbLerp`, …); `subtractRgb(int,int)` now returns boxed `Integer`"
+conf = "★★★"
+
+[[row]]
+id = "render.argb.trap"
+subsystem = "render"
+member = "colors without alpha"
+since = "1.21.6"
+until = "26.1"
+kind = "gotcha"
+silent = true
+value = "any color without an alpha channel **renders nothing** (text just disappears): the most common 1.21.5→1.21.6 port bug. Write every UI color as 8-digit `0xAARRGGBB` on every era"
+code = """
+g.drawString(font, text, x, y, 0xFF404040, false);            // explicit alpha
+g.drawString(font, text, x, y, ARGB.opaque(0x404040), false);
+"""
+conf = "★★★"
+
+[[row]]
+id = "render.argb.trap.261"
+subsystem = "render"
+member = "colors without alpha (26.1 names)"
+since = "26.1"
+kind = "gotcha"
+silent = true
+value = "any color without an alpha channel **renders nothing**; same trap under the 26.1 names. Write every UI color as 8-digit `0xAARRGGBB` on every era"
+code = """
+g.text(font, text, x, y, 0xFF404040, false);            // explicit alpha
+g.text(font, text, x, y, ARGB.opaque(0x404040), false);
+"""
+conf = "★★★"
+
+[[row]]
+id = "render.overload-exhaustiveness"
+subsystem = "render"
+member = "GuiGraphics overload lists"
+since = "1.21.6"
+until = "26.1"
+kind = "unverified"
+value = "per-overload exhaustiveness for 1.21.6, 1.21.8 and 1.21.11: shapes verified three ways, but no live Mojmap javadoc exists for exactly those versions"
+conf = "★"
+
+[[row]]
+id = "render.264.snapshot-only"
+subsystem = "render"
+member = "26.4 rows"
+since = "26.4"
+kind = "unverified"
+value = "read from 26.4-snapshot-8 only (s7 not diffed separately); any signature can change before release. The draft 26.4 NeoForge primer (PR #51) covers up to s7. 264 GUI classes changed (78 added, 18 removed)"
+conf = "★"
+
+[[row]]
+id = "render.appearance.263"
+subsystem = "render"
+member = "runtime appearance"
+since = "26.3"
+kind = "unverified"
+value = "nothing was rendered on 26.3/26.4: the F3 redesign, the 26.4 grey list outline, the debug-GUI-scale *Auto* value and HiDPI behaviour per OS are unverified"
+conf = "★"
+
+# ---------------------------------------------------------------- RenderPipelines constants / RenderType / custom pipelines
+[[row]]
+id = "render.rendertype.gui-methods"
+subsystem = "render"
+member = "RenderType GUI factories"
+since = "1.21.2"
+until = "1.21.6"
+value = "`RenderType::guiTextured` and friends (`gui`, `guiOverlay`, `guiTexturedOverlay`, `guiOpaqueTexturedBackground`, `guiNauseaOverlay`, `guiTextHighlight`, `guiGhostRecipeOverlay`, plus `vignette`, `crosshair`, `mojangLogo`, `debugLine`)"
+conf = "★★★"
+symbols = ["RenderType::guiTextured"]
+
+[[row]]
+id = "render.rendertype.gui-methods.gone"
+subsystem = "render"
+member = "RenderType GUI factories"
+since = "1.21.6"
+value = "removed: pass a `RenderPipelines` constant (26.4: a `GuiPipeline`)"
+conf = "★★★"
+
+[[row]]
+id = "render.pipelines.base"
+subsystem = "render"
+member = "RenderPipelines GUI constants"
+since = "1.21.5"
+until = "1.21.6"
+value = "`GUI` (untextured: fill, lines, outline), `GUI_TEXTURED` (general blit), `GUI_OPAQUE_TEXTURED_BACKGROUND` (menu backgrounds), `GUI_NAUSEA_OVERLAY`, `GUI_TEXT_HIGHLIGHT`, `GUI_OVERLAY`, `GUI_GHOST_RECIPE_OVERLAY`, `GUI_TEXTURED_OVERLAY`"
+conf = "★★★"
+symbols = ["RenderPipelines.GUI", "RenderPipelines.GUI_TEXTURED", "RenderPipelines.GUI_OVERLAY", "RenderPipelines.GUI_GHOST_RECIPE_OVERLAY", "RenderPipelines.GUI_TEXTURED_OVERLAY"]
+
+[[row]]
+id = "render.pipelines.1216"
+subsystem = "render"
+member = "RenderPipelines GUI constants"
+since = "1.21.6"
+until = "1.21.7"
+value = "`GUI`, `GUI_TEXTURED`, `GUI_TEXTURED_PREMULTIPLIED_ALPHA` (every `GuiItemRenderState` blit), `GUI_OPAQUE_TEXTURED_BACKGROUND`, `GUI_NAUSEA_OVERLAY`, `GUI_TEXT_HIGHLIGHT`; the three `*_OVERLAY` constants are removed"
+conf = "★★★"
+symbols = ["RenderPipelines.GUI", "RenderPipelines.GUI_TEXTURED", "RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA"]
+
+[[row]]
+id = "render.pipelines.1217"
+subsystem = "render"
+member = "RenderPipelines GUI constants"
+since = "1.21.7"
+until = "1.21.9"
+value = "as 1.21.6 plus `GUI_INVERT`; `GUI_TEXT_HIGHLIGHT` now uses `ADDITIVE` blend instead of `OR_REVERSE` color logic"
+conf = "★★★"
+symbols = ["RenderPipelines.GUI", "RenderPipelines.GUI_TEXTURED", "RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA", "RenderPipelines.GUI_INVERT"]
+
+[[row]]
+id = "render.pipelines.1219"
+subsystem = "render"
+member = "RenderPipelines GUI constants"
+since = "1.21.9"
+until = "26.2"
+value = "as 1.21.7 plus `GUI_TEXT` and `GUI_TEXT_INTENSITY`"
+conf = "★★★"
+symbols = ["RenderPipelines.GUI", "RenderPipelines.GUI_TEXTURED", "RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA", "RenderPipelines.GUI_INVERT", "RenderPipelines.GUI_TEXT", "RenderPipelines.GUI_TEXT_INTENSITY"]
+
+[[row]]
+id = "render.pipelines.262"
+subsystem = "render"
+member = "RenderPipelines GUI constants"
+since = "26.2"
+until = "26.4"
+value = "as 1.21.9 with `GUI_TEXT_INTENSITY` → `GUI_TEXT_GRAYSCALE`; unchanged on 26.3 (only `RenderPipeline` itself moves to `com.mojang.renderpearl.api.pipeline`)"
+conf = "★★★"
+symbols = ["RenderPipelines.GUI", "RenderPipelines.GUI_TEXTURED", "RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA", "RenderPipelines.GUI_INVERT", "RenderPipelines.GUI_TEXT", "RenderPipelines.GUI_TEXT_GRAYSCALE"]
+
+[[row]]
+id = "render.pipelines.264"
+subsystem = "render"
+member = "RenderPipelines GUI constants"
+since = "26.4"
+value = "`GUI_*` constants removed in favour of factories (`gui(…)`, `text(…)`, …) over parameter records; `RenderPipelines` moves to `net.minecraft.client.renderer.pipeline` and `RenderPipeline` back to `com.mojang.blaze3d.pipeline`. GUI code passes a `GuiPipeline` instead"
+conf = "★★★"
+
+[[row]]
+id = "render.guipipeline.constants"
+subsystem = "render"
+member = "GuiPipeline"
+since = "26.4"
+value = "`net.minecraft.client.gui.GuiPipeline`: `DEFAULT`, `INVERT`, `TEXT_HIGHLIGHT`, `TEXTURED`, `TEXTURED_PREMULTIPLIED_ALPHA`, `OPAQUE_TEXTURED_BACKGROUND`, `NAUSEA_OVERLAY`, `VIGNETTE`, `CROSSHAIR`, `MOJANG_LOGO`, `TEXT`, `TEXT_GRAYSCALE`, `END_PORTAL`; `static of(GuiRenderPipelineVariant)`, `static of(Supplier<RenderPipeline>)`, `RenderPipeline pipeline()`, `int getSortKey()`, `static updateSortKeySeed()`"
+lang = "text"
+code = """
+RenderPipelines.  (≤26.3)                      GuiPipeline.  (26.4-s8; equivalence inferred from names)
+GUI                                            DEFAULT
+GUI_TEXTURED                                   TEXTURED
+GUI_TEXTURED_PREMULTIPLIED_ALPHA               TEXTURED_PREMULTIPLIED_ALPHA
+GUI_OPAQUE_TEXTURED_BACKGROUND                 OPAQUE_TEXTURED_BACKGROUND
+GUI_NAUSEA_OVERLAY / GUI_TEXT_HIGHLIGHT / GUI_INVERT   NAUSEA_OVERLAY / TEXT_HIGHLIGHT / INVERT
+GUI_TEXT / GUI_TEXT_GRAYSCALE                  TEXT / TEXT_GRAYSCALE
+custom RenderPipeline                          GuiPipeline.of(() -> MY_PIPELINE)
+"""
+conf = "★★★"
+symbols = ["GuiPipeline", "GuiPipeline.TEXTURED", "GuiPipeline.DEFAULT"]
+
+[[row]]
+id = "render.guipipeline.mapping"
+subsystem = "render"
+member = "RenderPipelines → GuiPipeline mapping"
+since = "26.4"
+kind = "unverified"
+value = "the `RenderPipelines.GUI_*` → `GuiPipeline.*` mapping is inferred from constant names; `GuiPipeline` sort-key ordering semantics were not decompiled"
+conf = "★"
+
+[[row]]
+id = "render.pipeline.builder"
+subsystem = "render"
+member = "custom RenderPipeline"
+since = "1.21.5"
+until = "1.21.11"
+value = "`RenderPipeline.builder()` carries shaders, vertex format, defines, samplers, uniforms, blend and cull; `buildSnippet()` makes reusable partials. `RenderPipelines#register` is not public: access-widen on Fabric or use NeoForge `RegisterRenderPipelinesEvent`"
+code = """
+public static final RenderPipeline EXAMPLE = RenderPipelines.register(
+    RenderPipeline.builder()
+        .withLocation(ResourceLocation.fromNamespaceAndPath("examplemod", "pipeline/example"))
+        .withVertexShader(ResourceLocation.fromNamespaceAndPath("examplemod", "example"))     // shaders/example.vsh
+        .withFragmentShader(ResourceLocation.fromNamespaceAndPath("examplemod", "example"))   // .fsh
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .withShaderDefines("ALPHA_CUTOUT", 0.5)
+        .withSampler("Sampler0")
+        .withUniform("ModelOffset", UniformType.VEC3)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withCull(false)
+        .build());
+"""
+conf = "★★★"
+symbols = ["RenderPipeline.builder", "UniformType"]
+
+[[row]]
+id = "render.pipeline.register.neoforge"
+subsystem = "render"
+member = "custom RenderPipeline registration"
+loader = "neoforge"
+since = "1.21.5"
+until = "26.4"
+value = "`RegisterRenderPipelinesEvent` (also `RegisterRenderBuffersEvent`, `RegisterPictureInPictureRenderersEvent` from 1.21.6)"
+conf = "★★★"
+symbols = ["RegisterRenderPipelinesEvent"]
+
+[[row]]
+id = "render.pipeline.register.fabric"
+subsystem = "render"
+member = "custom RenderPipeline registration"
+loader = "fabric"
+since = "1.21.5"
+value = "access-widen `RenderPipelines#register`; prefer a loader with dynamic pipeline ordering (late classload sorts after `GUI`)"
+conf = "★★★"
+
+[[row]]
+id = "render.pipeline.262.bindgroup"
+subsystem = "render"
+member = "custom RenderPipeline"
+since = "26.2"
+kind = "change"
+value = "samplers and uniforms move off the pipeline into `BindGroupLayout`; `VertexFormat$Mode` → `PrimitiveTopology`; depth compare inverted (`GREATER_THAN_OR_EQUAL`, reversed depth buffer). The 1.21.5 builder snippet does not carry over verbatim"
+silent = true
+conf = "★★★"
+
+[[row]]
+id = "render.rendertype.shards"
+subsystem = "render"
+member = "custom RenderType"
+since = "1.21.2"
+until = "1.21.5"
+value = "`RenderType.create(name, format, mode, bufSize, crumbling, sort, CompositeState)` with `RenderStateShard`s; shader from `CoreShaders`"
+note = "the source labelled this ≤1.21.4; `CoreShaders` only exists from 1.21.2, so the 1.20.1–1.21.1 shader shard differs (not recorded here)"
+code = """
+RenderType T = RenderType.create("mymod:thing", DefaultVertexFormat.POSITION_TEX_COLOR,
+    VertexFormat.Mode.QUADS, 256, false, true,
+    RenderType.CompositeState.builder()
+        .setShaderState(new RenderStateShard.ShaderStateShard(CoreShaders.POSITION_TEX_COLOR))
+        .setTextureState(new RenderStateShard.TextureStateShard(TEX, false, false))
+        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+        .createCompositeState(false));
+"""
+conf = "★★"
+symbols = ["CoreShaders"]
+
+[[row]]
+id = "render.rendertype.pipeline"
+subsystem = "render"
+member = "custom RenderType"
+since = "1.21.5"
+until = "1.21.11"
+value = "`RenderType.create(name, bufSize, crumbling, sort, RenderPipeline, CompositeState)`: the pipeline carries shader, blend and cull"
+code = """
+RenderType T = RenderType.create("mymod:thing", 256, false, true, MY_PIPELINE,
+    RenderType.CompositeState.builder()
+        .setTextureState(new RenderStateShard.TextureStateShard(TEX, false))
+        .createCompositeState(false));
+"""
+conf = "★★★"
+
+[[row]]
+id = "render.rendertype.setup"
+subsystem = "render"
+member = "custom RenderType"
+since = "1.21.11"
+until = "26.2"
+value = "`RenderSetup` replaces `RenderStateShard`; statics move to `RenderTypes`"
+note = "not re-verified against the 26.2 bind-group change"
+code = """
+public static final RenderSetup SETUP = RenderSetup.builder(RenderPipelines.ITEM_ENTITY_TRANSLUCENT_CULL)
+    .withTexture("Sampler0", Identifier.withDefaultNamespace("textures/…png"),
+                 () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
+    .useLightmap().useOverlay().sortOnUpload().bufferSize(786432)
+    .setOutputTarget(OutputTarget.MAIN_TARGET)
+    .createRenderSetup();
+public static final RenderType T = RenderType.create("mymod:thing", SETUP);
+"""
+conf = "★★★"
+symbols = ["RenderSetup", "RenderTypes"]
+
+# ---------------------------------------------------------------- runtime textures
+[[row]]
+id = "render.dynamictexture"
+subsystem = "render"
+member = "runtime GUI textures"
+since = "1.20.1"
+until = "26.4"
+value = "`new DynamicTexture(…)` + `textureManager.register(id, tex)` + `blit(id, …)`"
+conf = "★★★"
+symbols = ["DynamicTexture"]
+
+[[row]]
+id = "render.dynamictexture.264"
+subsystem = "render"
+member = "runtime GUI textures"
+since = "26.4"
+value = "`AbstractTexture`, `DynamicTexture`, `SimpleTexture`, `ReloadableTexture` removed; `TextureManager.getTexture` returns `TextureHandle`; register with `TextureManager.register(Identifier, TextureResources)` or `registerAndLoad(Identifier, TextureProvider)` and keep blitting by `Identifier`. Route creation/upload through the per-band adapter; the upload path is in `minecraft-mod-expert`"
+conf = "★★★"
+note = "replacement idiom ★: signatures read, no working example built"
+symbols = ["TextureResources", "TextureProvider", "TextureHandle"]
+
+# ================================================================ TEXT
+[[row]]
+id = "text.drawstring.int"
+subsystem = "text"
+member = "draw a string"
+since = "1.20.1"
+until = "1.21.6"
+value = "`int drawString(font, text, x, y, color, shadow)`: returns the end-X; alpha optional"
+code = """
+int endX = g.drawString(font, text, x, y, 0xFF404040, false);   // alpha optional here; write it anyway
+"""
+conf = "★★★"
+symbols = ["drawString"]
+
+[[row]]
+id = "text.drawstring.void"
+subsystem = "text"
+member = "draw a string"
+since = "1.21.6"
+until = "26.1"
+value = "`void drawString(font, text, x, y, argb, shadow)`: **alpha mandatory**, a 6-digit color renders nothing; no return value"
+silent = true
+code = """
+g.drawString(font, text, x, y, 0xFF404040, false);              // ALPHA MANDATORY, returns void
+"""
+conf = "★★★"
+symbols = ["drawString"]
+
+[[row]]
+id = "text.text"
+subsystem = "text"
+member = "draw a string"
+since = "26.1"
+value = "`text(font, text, x, y, argb, shadow)`: alpha mandatory"
+code = """
+g.text(font, text, x, y, 0xFF404040, false);
+"""
+conf = "★★★"
+
+[[row]]
+id = "text.centered"
+subsystem = "text"
+member = "centered string"
+since = "1.20.1"
+until = "26.1"
+value = "`drawCenteredString(font, text, cx, y, color)`"
+conf = "★★★"
+symbols = ["drawCenteredString"]
+
+[[row]]
+id = "text.centered.261"
+subsystem = "text"
+member = "centered string"
+since = "26.1"
+value = "`centeredText(font, text, cx, y, argb)`"
+conf = "★★★"
+symbols = ["centeredText"]
+
+[[row]]
+id = "text.wordwrap"
+subsystem = "text"
+member = "word-wrapped text"
+since = "1.20.1"
+until = "1.21.4"
+value = "`drawWordWrap(font, text, x, y, width, color)`: no shadow"
+conf = "★★★"
+symbols = ["drawWordWrap"]
+
+[[row]]
+id = "text.wordwrap.shadow"
+subsystem = "text"
+member = "word-wrapped text"
+since = "1.21.4"
+until = "26.1"
+value = "`drawWordWrap(…, boolean dropShadow)`; the default overload now **enables** shadow (was off)"
+silent = true
+conf = "★★★"
+symbols = ["drawWordWrap"]
+
+[[row]]
+id = "text.wordwrap.261"
+subsystem = "text"
+member = "word-wrapped text"
+since = "26.1"
+until = "26.3"
+value = "`void textWithWordWrap(font, text, x, y, width, argb)`"
+conf = "★★★"
+symbols = ["textWithWordWrap"]
+
+[[row]]
+id = "text.wordwrap.263"
+subsystem = "text"
+member = "word-wrapped text"
+since = "26.3"
+value = "`int textWithWordWrap(font, text, x, y, width, argb)`: returns the next free y, so wrapped paragraphs stack without measuring"
+code = """
+int nextY = g.textWithWordWrap(font, text, x, y, width, 0xFF404040);
+"""
+conf = "★★★"
+symbols = ["textWithWordWrap"]
+
+[[row]]
+id = "text.backdrop"
+subsystem = "text"
+member = "text with backdrop"
+since = "1.21"
+until = "26.1"
+value = "`drawStringWithBackdrop(Font, Component, x, y, width, color)`"
+conf = "★★★"
+symbols = ["drawStringWithBackdrop"]
+
+[[row]]
+id = "text.backdrop.261"
+subsystem = "text"
+member = "text with backdrop"
+since = "26.1"
+value = "`textWithBackdrop(…)`"
+conf = "★★★"
+symbols = ["textWithBackdrop"]
+
+[[row]]
+id = "text.drawinbatch"
+subsystem = "text"
+member = "Font#drawInBatch"
+since = "1.20.1"
+until = "1.21.6"
+value = "`drawInBatch(text, x, y, color, dropShadow, Matrix4f, MultiBufferSource, Font.DisplayMode, bgColor, packedLight)` and `drawInBatch8xOutline(…)`; batch manually, then one `endBatch()`"
+conf = "★★★"
+symbols = ["drawInBatch", "drawInBatch8xOutline"]
+
+[[row]]
+id = "text.drawinbatch.void"
+subsystem = "text"
+member = "Font#drawInBatch"
+since = "1.21.6"
+until = "26.1"
+value = "`drawInBatch(…)` returns `void`; GUI text batches automatically through `GuiTextRenderState` (just call `drawString`). New `Font#prepareText(…)` → `Font$PreparedText`, `Font$GlyphVisitor`, `splitIgnoringLanguage`; `ALPHA_CUTOFF` removed; `$StringRenderOutput` → `$PreparedTextBuilder`"
+conf = "★★★"
+symbols = ["drawInBatch", "drawInBatch8xOutline", "prepareText"]
+
+[[row]]
+id = "text.drawinbatch.261"
+subsystem = "text"
+member = "Font#drawInBatch"
+since = "26.1"
+until = "26.2"
+value = "as 1.21.6, with `Matrix4f` → `Matrix4fc` throughout"
+conf = "★★★"
+symbols = ["drawInBatch", "drawInBatch8xOutline", "prepareText"]
+
+[[row]]
+id = "text.drawinbatch.gone"
+subsystem = "text"
+member = "Font#drawInBatch"
+since = "26.2"
+value = "removed entirely: prepare + visit (`prepareText` → `PreparedText` → `GlyphVisitor` → `acceptRenderable`); prefer `OrderedSubmitNodeCollector#submitText`. `drawInBatch8xOutline` → `prepare8xTextOutline`"
+code = """
+Font.PreparedText t = font.prepareText("Hello", 0, 0, 0xFF00FF00, false, 0);
+t.visit(renderable -> { /* … */ });
+"""
+conf = "★★★"
+symbols = ["prepareText", "prepare8xTextOutline"]
+
+[[row]]
+id = "text.font-draw.conflict"
+subsystem = "text"
+member = "Font#draw"
+since = "26.2"
+kind = "unverified"
+value = "sources disagree on when `Font#draw`/`drawShadow` left: one table says 1.20 (go through `GuiGraphics`), the 26.2 notes list `Font#draw` as deleted in 26.2. Either way it does not exist on 26.2+; on older eras draw text through the draw context, not `Font#draw`"
+conf = "★"
+
+[[row]]
+id = "text.glyph-rework"
+subsystem = "text"
+member = "glyph pipeline"
+since = "1.21.9"
+kind = "change"
+value = "rework: `UnbakedGlyph#bake`, `BakedGlyph#createGlyph()` → `TextRenderable`, `FontDescription` → `GlyphSource`; `RenderPipelines#GUI_TEXT` added"
+conf = "★★★"
+
+[[row]]
+id = "text.no-shadow"
+subsystem = "text"
+member = "NO_SHADOW constant"
+since = "1.20.1"
+until = "1.21.11"
+value = "`Font#NO_SHADOW`"
+conf = "★★★"
+
+[[row]]
+id = "text.no-shadow.style"
+subsystem = "text"
+member = "NO_SHADOW constant"
+since = "1.21.11"
+value = "`Style#NO_SHADOW`"
+conf = "★★★"
+
+[[row]]
+id = "text.wordwrapheight-string"
+subsystem = "text"
+member = "Font#wordWrapHeight(String, int)"
+since = "1.21.11"
+kind = "change"
+value = "removed; `wordWrapHeight(FormattedText, int)` stays"
+conf = "★★★"
+
+[[row]]
+id = "text.glyphrendertypes.262"
+subsystem = "text"
+member = "GlyphRenderTypes intensity"
+since = "26.2"
+kind = "change"
+value = "`createForIntensityTexture` → `createForGrayscaleTexture`"
+conf = "★★★"
+
+[[row]]
+id = "text.background.263"
+subsystem = "text"
+member = "text backgrounds"
+since = "26.3"
+value = "`Font#prepareBackground(float, float, float, float, int)` returns a `TextRenderable`; the `text_background` shaders are removed and backgrounds render through the text shaders. Font assets byte-identical to 26.2"
+conf = "★★★"
+symbols = ["prepareBackground"]
+
+[[row]]
+id = "text.264"
+subsystem = "text"
+member = "text pipeline types"
+since = "26.4"
+kind = "change"
+value = "`TextRenderable.guiPipeline()` and `GlyphRenderTypes` return `GuiPipeline`; `TextFieldHelper` removed. Font assets still byte-identical"
+conf = "★★★"
+
+[[row]]
+id = "text.displaymode"
+subsystem = "text"
+member = "Font$DisplayMode constants"
+since = "1.20.1"
+kind = "unverified"
+value = "only `NORMAL` is source-confirmed; `SEE_THROUGH` and `POLYGON_OFFSET` are not"
+conf = "★"
+
+# ================================================================ ITEMS AND ENTITIES
+[[row]]
+id = "item.render"
+subsystem = "item"
+member = "draw an item"
+since = "1.20.1"
+until = "26.1"
+value = "`renderItem(stack, x, y)` (+ `(…, int seed)`, `(LivingEntity, ItemStack, …)`), `renderFakeItem`, `renderItemDecorations(font, stack, x, y)`"
+code = """
+g.renderItem(stack, x, y);
+g.renderItemDecorations(font, stack, x, y);
+"""
+conf = "★★★"
+symbols = ["renderItem", "renderItemDecorations", "renderFakeItem"]
+
+[[row]]
+id = "item.render.261"
+subsystem = "item"
+member = "draw an item"
+since = "26.1"
+value = "`item(stack, x, y)`, `fakeItem`, `itemDecorations(font, stack, x, y)`"
+code = """
+g.item(stack, x, y);
+g.itemDecorations(font, stack, x, y);
+"""
+conf = "★★★"
+symbols = ["itemDecorations", "fakeItem"]
+
+[[row]]
+id = "item.render.guioffset"
+subsystem = "item"
+member = "renderItem(stack, x, y, seed, guiOffset)"
+since = "1.20.1"
+until = "1.21.6"
+value = "Z-offset overload; the guiOffset Z hack stops existing at 1.21.6"
+conf = "★★★"
+
+[[row]]
+id = "item.model.baked"
+subsystem = "item"
+member = "item models"
+since = "1.20.1"
+until = "1.21.4"
+value = "`BakedModel` for items; `BlockEntityWithoutLevelRenderer`, `ItemModelShaper`, `ItemProperties`, `BakedOverrides`"
+conf = "★★★"
+symbols = ["BlockEntityWithoutLevelRenderer", "ItemModelShaper"]
+
+[[row]]
+id = "item.model.renderstate"
+subsystem = "item"
+member = "item models"
+since = "1.21.4"
+value = "`ItemStackRenderState` + `ItemModelResolver`; client items in `assets/<ns>/items/<path>.json`; `BlockEntityWithoutLevelRenderer` → `SpecialModelRenderer`, `ItemModelShaper` → `ModelManager`; `ItemProperties`/`BakedOverrides` removed"
+conf = "★★★"
+symbols = ["ItemStackRenderState", "ItemModelResolver", "SpecialModelRenderer"]
+
+[[row]]
+id = "item.model.draw-outside"
+subsystem = "item"
+member = "item into a non-GuiGraphics surface"
+since = "1.21.4"
+until = "26.2"
+value = "resolve into an `ItemStackRenderState`, then render it into a buffer source"
+code = """
+ItemStackRenderState state = new ItemStackRenderState();
+Minecraft.getInstance().getItemModelResolver()
+    .updateForTopItem(state, stack, ItemDisplayContext.GUI, false, level, null, 0);
+state.render(poseStack, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+"""
+note = "takes a `MultiBufferSource`, which 26.2 deletes"
+conf = "★★★"
+symbols = ["ItemStackRenderState", "MultiBufferSource"]
+
+[[row]]
+id = "item.ensurecapacity"
+subsystem = "item"
+member = "item layer allocation"
+since = "1.21.4"
+kind = "gotcha"
+value = "call `ItemStackRenderState$LayerRenderState#ensureCapacity(n)` before a `newLayer()` loop"
+conf = "★★★"
+
+[[row]]
+id = "item.oversized"
+subsystem = "item"
+member = "oversized items in GUI"
+since = "1.21.6"
+value = "`setAnimated`, `getModelBoundingBox()`, `setOversizedInGui()` + `ClientItem$Properties#oversizedInGui` (true → GUI bounds come from the model bbox instead of clipping to 16×16), drawn by the `OversizedItemRenderState` PiP"
+conf = "★★★"
+
+[[row]]
+id = "item.atlas"
+subsystem = "item"
+member = "item atlas"
+since = "1.21.11"
+value = "items have their own atlas (`AtlasIds#ITEMS`)"
+conf = "★★★"
+
+[[row]]
+id = "item.entity.int-scale"
+subsystem = "item"
+member = "InventoryScreen.renderEntityInInventory*"
+since = "1.20.1"
+until = "1.20.5"
+value = "scale parameter is `int`"
+conf = "★★★"
+note = "exact 1.20.1 overloads unverified"
+symbols = ["renderEntityInInventory"]
+
+[[row]]
+id = "item.entity.float-scale"
+subsystem = "item"
+member = "InventoryScreen.renderEntityInInventory*"
+since = "1.20.5"
+until = "1.21.6"
+value = "scale parameter is `float`; 1.21.1: `renderEntityInInventoryFollowsMouse(GuiGraphics,int,int,int,int,int,float,float,float,LivingEntity)`"
+conf = "★★★"
+symbols = ["renderEntityInInventory"]
+
+[[row]]
+id = "item.entity.region"
+subsystem = "item"
+member = "InventoryScreen.renderEntityInInventory*"
+since = "1.21.6"
+until = "1.21.11"
+value = "no XY offset: takes four ints for the target region `(x0, y0, x1, y1)` and submits a `GuiEntityRenderState` PiP"
+conf = "★★★"
+symbols = ["renderEntityInInventory", "renderEntityInInventoryFollowsMouse"]
+
+[[row]]
+id = "item.entity.followsmouse-only"
+subsystem = "item"
+member = "InventoryScreen.renderEntityInInventory*"
+since = "1.21.11"
+until = "26.1"
+value = "`renderEntityInInventory` removed; `renderEntityInInventoryFollowsMouse` (region form) survives"
+conf = "★★★"
+symbols = ["renderEntityInInventoryFollowsMouse"]
+
+[[row]]
+id = "item.entity.extract"
+subsystem = "item"
+member = "InventoryScreen.renderEntityInInventory*"
+since = "26.1"
+value = "`extractEntityInInventoryFollowsMouse`"
+conf = "★★★"
+symbols = ["extractEntityInInventoryFollowsMouse"]
+
+[[row]]
+id = "item.entity.submit"
+subsystem = "item"
+member = "entity in a GUI (direct)"
+since = "1.21.6"
+until = "26.1"
+value = "`submitEntityRenderState(state, scale, translation, rotation, overrideCameraAngle, x0, y0, x1, y1)`"
+code = """
+graphics.submitEntityRenderState(state, scale, translation, rotation, overrideCameraAngle, x0, y0, x1, y1);
+"""
+conf = "★★★"
+symbols = ["submitEntityRenderState"]
+
+[[row]]
+id = "item.entity.entity261"
+subsystem = "item"
+member = "entity in a GUI (direct)"
+since = "26.1"
+until = "26.2"
+value = "`entity(…)` (same arguments)"
+conf = "★★★"
+
+[[row]]
+id = "item.entity.entity262"
+subsystem = "item"
+member = "entity in a GUI (direct)"
+since = "26.2"
+value = "`entity(…)` takes `Vector3fc` / `Quaternionfc`"
+conf = "★★★"
+
+[[row]]
+id = "item.entity.iris"
+subsystem = "item"
+member = "hand-driven entity rendering in GUIs"
+since = "1.21.6"
+kind = "gotcha"
+value = "driving entity renderers from screen code interacts badly with Iris batched entity rendering (inventory-open crashes with shaders are a recurring Iris issue class); use the PiP path / `GuiEntityRenderer`"
+conf = "★★"
+
+[[row]]
+id = "item.entity.1201-unverified"
+subsystem = "item"
+member = "1.20.1 renderEntityInInventory overloads"
+since = "1.20.1"
+until = "1.20.2"
+kind = "unverified"
+value = "the literal 1.20.1 signatures are not verified; the 1.20.5, 1.21.1, 1.21.6, 1.21.11 and 26.1 changes are"
+conf = "★"
