@@ -2,8 +2,11 @@
 
 Dated entries; newest first. Each entry records what was verified and against which source.
 
-## 2026-11-29 — MIT license
+## 2026-11-29 — v1.0.0: first GitHub release
 
+- `scripts/package.py` builds `minecraft-mod-designer.skill` (a zip of `SKILL.md`, `references/` and `LICENSE` under one
+  `minecraft-mod-designer/` folder, deterministic for a given commit); `.github/workflows/release.yml` lints the tag, packages
+  it and publishes the release with the `.skill` and its sha256. README covers installing from the release.
 - Added `LICENSE` (MIT, The Block Academy LLC); README links it.
 
 ## Router restructure — era cards from a row store

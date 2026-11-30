@@ -6,3 +6,4 @@ desktop.ini
 .idea/
 .vscode/
 __pycache__/
+dist/

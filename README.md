@@ -30,7 +30,12 @@ versions it is valid on. CI runs both.
 
 ## Install
 
-Clone into your skills directory so the skill is discovered by name:
+**Claude apps:** download `minecraft-mod-designer.skill` from the
+[latest release](https://github.com/slashdaemon/minecraft-mod-designer/releases/latest) and upload it under
+Settings → Capabilities → Skills.
+
+**Claude Code or OpenCode:** unzip the `.skill` file into your skills directory (it holds one
+`minecraft-mod-designer/` folder), or clone so the skill is discovered by name:
 
 ```bash
 git clone https://github.com/slashdaemon/minecraft-mod-designer.git \

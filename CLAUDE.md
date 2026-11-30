@@ -18,6 +18,8 @@ only 10 bundled paths, caps one `read` at 50 KiB, and does not re-attach a skill
 | `scripts/gen.py`, `scripts/lint.py` | no | Card generator and payload lint (stdlib Python 3.11+) |
 | `evals/` | no | Task + trigger eval sets, runners and scorer |
 | `scripts/skill.ps1`, `scripts/skill.sh` | no | Install / link / diff / pull against `~/.claude/skills` |
+| `scripts/package.py` | no | Builds `dist/minecraft-mod-designer.skill` (zip of `SKILL.md`, `references/`, `LICENSE`) from a git ref |
+| `LICENSE` | in `.skill` | MIT |
 
 ## Working here
 
@@ -57,6 +59,17 @@ packaging, packets, registries, gameplay.
 3. Close rows that stop holding (`until`), add the new ones, regenerate, lint, and record what was verified
    and against which source in `CHANGELOG.md`.
 4. Re-run the evals (`evals/`) on a test machine before release.
+
+## Releasing
+
+1. Add the `CHANGELOG.md` entry and push main; CI must be green.
+2. Tag the commit with an annotated tag whose subject is the release title and whose body is the release
+   notes (Markdown): `git tag -a vX.Y.Z -F notes.txt && git push origin vX.Y.Z`.
+3. `.github/workflows/release.yml` re-runs gen + lint on the tag, builds the `.skill` file with
+   `scripts/package.py`, and publishes the GitHub release with the `.skill` and its `.sha256`.
+
+Versions are semver on the payload: major = a layout change that breaks paths, minor = new eras or files,
+patch = fact fixes.
 
 ## Standing rules (inherited)
 

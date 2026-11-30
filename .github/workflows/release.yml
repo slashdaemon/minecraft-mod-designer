@@ -1,0 +1,31 @@
+name: release
+# On a version tag: lint the tagged commit, build the .skill file and publish a GitHub release with it.
+# Release notes are the annotated tag's message.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rows build cleanly and cards are current
+        run: python3 -I scripts/gen.py --check
+      - name: Lint payload
+        run: python3 -I scripts/lint.py
+      - name: Package
+        run: |
+          python3 -I scripts/package.py "$GITHUB_REF_NAME"
+          (cd dist && sha256sum minecraft-mod-designer.skill > minecraft-mod-designer.skill.sha256)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/minecraft-mod-designer.skill dist/minecraft-mod-designer.skill.sha256 \
+            --title "$(git tag -l --format='%(contents:subject)' "$GITHUB_REF_NAME")" --notes-file notes.md --verify-tag
