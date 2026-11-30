@@ -2,6 +2,10 @@
 
 Dated entries; newest first. Each entry records what was verified and against which source.
 
+## 2026-11-29 — MIT license
+
+- Added `LICENSE` (MIT, The Block Academy LLC); README links it.
+
 ## Router restructure — era cards from a row store
 
 Applies the token-efficiency audit (`skills/skill-efficiency/reports/Token efficient skill design.md`). No

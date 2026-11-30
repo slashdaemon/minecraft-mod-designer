@@ -52,3 +52,7 @@ The strongest material (widget metrics, slot math, color constants, per-version 
 1.21.9, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4-snapshot-8, and cross-checked against mappings.dev and the
 NeoForged migration primers. Minecraft's GUI API is version-volatile: re-verify version-pinned coordinates
 against your own toolchain before relying on them.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
