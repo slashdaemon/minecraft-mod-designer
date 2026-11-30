@@ -64,7 +64,8 @@ packaging, packets, registries, gameplay.
 
 1. Add the `CHANGELOG.md` entry and push main; CI must be green.
 2. Tag the commit with an annotated tag whose subject is the release title and whose body is the release
-   notes (Markdown): `git tag -a vX.Y.Z -F notes.txt && git push origin vX.Y.Z`.
+   notes (Markdown): `git tag -a --cleanup=verbatim vX.Y.Z -F notes.txt && git push origin vX.Y.Z` (without
+   `--cleanup=verbatim`, git drops every `#` heading as a comment).
 3. `.github/workflows/release.yml` re-runs gen + lint on the tag, builds the `.skill` file with
    `scripts/package.py`, and publishes the GitHub release with the `.skill` and its `.sha256`.
 
